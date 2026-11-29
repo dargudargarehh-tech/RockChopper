@@ -112,11 +112,46 @@
     return MINER_PROFILES.neil;
   }
 
+  // Reads the Parkour Add-On level (1, 2, or 3) from Rock Chopper's saved data or Add-Ons UI
+  function detectParkourAddonLevel() {
+    // 1. Check save keys in localStorage
+    const saveKeys = ["rockChopperSave_v4", "rockChopperSave_v3", "rockChopperSave_v2", "rockChopperSave"];
+    for (const key of saveKeys) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const data = JSON.parse(raw);
+        if (data && data.addons) {
+          for (const [k, v] of Object.entries(data.addons)) {
+            if (k.toLowerCase().includes("parkour")) {
+              const lvl = typeof v === "number" ? v : (v && typeof v.level === "number" ? v.level : 1);
+              return Math.max(1, Math.min(3, lvl));
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fallback: read level badge from the Add-Ons Workshop DOM if rendered
+    const workshop = document.getElementById("addonsWorkshopGrid");
+    if (workshop) {
+      const items = workshop.querySelectorAll(".shop-item");
+      for (const item of items) {
+        const txt = item.textContent || "";
+        if (/parkour/i.test(txt)) {
+          const m = txt.match(/(?:LV\.?|LEVEL)\s*(\d+)/i);
+          if (m) return Math.max(1, Math.min(3, parseInt(m[1], 10)));
+        }
+      }
+    }
+
+    return 1;
+  }
+
   function triggerRockChopperRewards() {
     if (window.__scParkourRewardClaimed) return;
     window.__scParkourRewardClaimed = true;
 
-    // 1. Call script.js's internal reward hook
     if (typeof window.grantRockChopperParkourRewards === "function") {
       try {
         window.grantRockChopperParkourRewards();
@@ -125,11 +160,9 @@
       }
     }
 
-    // 2. Reveal the Parkour Master badge on the Leaderboard tab UI
     const badgeShowcase = document.getElementById("accountBadgeShowcase");
     if (badgeShowcase) badgeShowcase.style.display = "block";
 
-    // 3. Log achievement in the Quarry Log
     const log = document.getElementById("combatLog");
     if (log) {
       const entry = document.createElement("div");
@@ -140,7 +173,6 @@
       log.prepend(entry);
     }
 
-    // 4. Trigger local save & cloud leaderboard sync buttons if active
     const saveBtn = document.getElementById("manualSaveBtn");
     if (saveBtn) saveBtn.click();
     const syncBtn = document.getElementById("syncScoreBtn");
@@ -155,6 +187,7 @@
     window.__scParkourRewardClaimed = false;
 
     const RUNNER = detectActiveMiner();
+    const MAX_UNLOCKED_STAGES = detectParkourAddonLevel();
     const avatarSprite = createMinerPixelSprite(RUNNER.id);
 
     // --- Procedural Web Audio Chiptune Synthesizer ---
@@ -180,8 +213,10 @@
       } catch (_) {}
     };
 
-    // --- 3 Multi-Stage Progression Biomes ---
-    const STAGES = [
+    const TOTAL_PLATFORMS = 20;
+
+    // --- 3 Progression Biomes (Unlocked by Parkour Add-On Level 1, 2, 3) ---
+    const ALL_STAGES = [
       {
         num: 1,
         name: "CRYSTAL QUARRY",
@@ -191,8 +226,7 @@
         platTop: "#ef4444",
         platStroke: "#7f1d1d",
         accent: "#ef4444",
-        baseSpeed: 8.8,
-        parkourGoal: 100,
+        baseSpeed: 8.6,
         bossHp: 180,
         bossReward: 150,
         boltSpeed: 8.8,
@@ -207,8 +241,7 @@
         platTop: "#f97316",
         platStroke: "#9a3412",
         accent: "#f97316",
-        baseSpeed: 9.8,
-        parkourGoal: 370,
+        baseSpeed: 9.5,
         bossHp: 260,
         bossReward: 220,
         boltSpeed: 10.0,
@@ -223,8 +256,7 @@
         platTop: "#a855f7",
         platStroke: "#6b21a8",
         accent: "#c084fc",
-        baseSpeed: 10.8,
-        parkourGoal: 740,
+        baseSpeed: 10.4,
         bossHp: 360,
         bossReward: 300,
         boltSpeed: 11.2,
@@ -232,13 +264,9 @@
       }
     ];
 
-    const PORTAL_TYPES = [
-      { mult: 1.0, label: "1.0x", color: "#38bdf8", glow: "rgba(56, 189, 248, 0.28)" },
-      { mult: 1.35, label: "1.35x", color: "#4ade80", glow: "rgba(74, 222, 128, 0.32)" },
-      { mult: 1.65, label: "1.65x", color: "#f43f5e", glow: "rgba(244, 63, 94, 0.35)" }
-    ];
+    const STAGES = ALL_STAGES.slice(0, MAX_UNLOCKED_STAGES);
 
-    // --- Full-Screen Overlay Shell ---
+    // --- Full-Screen Overlay Shell (Zero Emojis, No Speed Portals) ---
     const overlay = document.createElement("div");
     Object.assign(overlay.style, {
       position: "fixed",
@@ -263,8 +291,8 @@
           <span id="scp-miner" style="padding:3px 9px;border-radius:6px;font-size:11px;background:#1c1917;color:${RUNNER.primary};border:1px solid ${RUNNER.primary};">${RUNNER.label}</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-          <span id="scp-stage" style="padding:3px 10px;border-radius:6px;font-size:11px;background:#1e1b4b;color:#c7d2fe;border:1px solid #818cf8;">STAGE 1/3: CRYSTAL QUARRY</span>
-          <span id="scp-spd" style="padding:3px 9px;border-radius:6px;font-size:11px;background:#082f49;color:#7dd3fc;border:1px solid #38bdf8;">SPEED: 1.0x</span>
+          <span id="scp-stage" style="padding:3px 10px;border-radius:6px;font-size:11px;background:#1e1b4b;color:#c7d2fe;border:1px solid #818cf8;">LEVEL 1/${STAGES.length}: CRYSTAL QUARRY</span>
+          <span id="scp-prog" style="padding:3px 9px;border-radius:6px;font-size:11px;background:#052e16;color:#4ade80;border:1px solid #22c55e;">PLATFORMS: 1/${TOTAL_PLATFORMS}</span>
           <span id="scp-phase" style="padding:3px 10px;border-radius:999px;font-size:11px;background:#450a0a;color:#fca5a5;border:1px solid #ef4444;">PARKOUR</span>
           <span>SCORE: <b id="scp-score" style="color:#fde047;">0</b></span>
           <span>HI: <b id="scp-hi" style="color:#4ade80;">0</b></span>
@@ -281,8 +309,8 @@
 
       <!-- BOTTOM CONTROLS BAR -->
       <div style="flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 20px;background:#120408;border-top:1px solid #3f0d12;font-size:12px;color:#cbd5e1;z-index:20;">
-        <span><b>Jump / Orb Boost / Shoot:</b> W / UP / Space / Click &nbsp;•&nbsp; <b>Air Shift:</b> A / D or LEFT / RIGHT &nbsp;•&nbsp; <b>Puzzle:</b> A+D (or E)</span>
-        <span style="color:#fde047;">Clear Stage 3 to unlock <b>Chikorita</b> &amp; <b>Parkour Master</b> badge • ESC to exit</span>
+        <span><b>Jump / Orb Boost / Shoot:</b> W / UP / Space / Click &nbsp;|&nbsp; <b>Air Shift:</b> A / D or LEFT / RIGHT &nbsp;|&nbsp; <b>Puzzle:</b> A+D (or E)</span>
+        <span style="color:#fde047;">Add-On LV.${MAX_UNLOCKED_STAGES} Active (${STAGES.length}/3 Levels Unlocked) &nbsp;|&nbsp; Reach Platform ${TOTAL_PLATFORMS} Goal Gate</span>
       </div>
     `;
 
@@ -294,7 +322,7 @@
 
     const pipsWrap = overlay.querySelector("#scp-pips");
     const stageEl = overlay.querySelector("#scp-stage");
-    const spdEl = overlay.querySelector("#scp-spd");
+    const progEl = overlay.querySelector("#scp-prog");
     const phaseEl = overlay.querySelector("#scp-phase");
     const scoreEl = overlay.querySelector("#scp-score");
     const hiEl = overlay.querySelector("#scp-hi");
@@ -329,7 +357,9 @@
       mode: "PLAY", // PLAY | DEATH | WIN
       phase: "PARKOUR", // PARKOUR | PUZZLE | BOSS
       stageIdx: 0,
-      speedMult: 1.0,
+      platformsSpawned: 0,
+      highestPlatform: 1,
+      goalGate: null,
       bannerText: "",
       bannerColor: "#fde047",
       bannerTimer: 0,
@@ -343,7 +373,6 @@
       p: { x: 150, y: 200, w: 32, h: 32, vy: 0, jumps: 0, rot: 0, trail: [] },
       plats: [],
       orbs: [],
-      portals: [],
       particles: [],
       rings: [],
       shots: [],
@@ -379,18 +408,67 @@
       const lowY = H - 105;
       const midY = H - 170;
       const highY = H - 235;
+
+      // During PARKOUR phase, cap the course at exactly TOTAL_PLATFORMS (20)
+      if (!safe) {
+        if (game.platformsSpawned >= TOTAL_PLATFORMS) {
+          // Spawn an arena floor after the Goal Gate just in case
+          game.plats.push({
+            index: TOTAL_PLATFORMS + 1,
+            x: last.x + last.w + 40,
+            y: lowY,
+            w: 420,
+            h: H - lowY + 40,
+            spike: false,
+            sx: 0
+          });
+          return;
+        }
+
+        const nextIdx = game.platformsSpawned + 1;
+        game.platformsSpawned = nextIdx;
+
+        // Platform #20: Wide Victory Platform with the Goal Gate
+        if (nextIdx === TOTAL_PLATFORMS) {
+          const gap = 120;
+          const w = 440;
+          const y = midY;
+          const px = last.x + last.w + gap;
+          game.plats.push({
+            index: nextIdx,
+            x: px,
+            y,
+            w,
+            h: H - y + 40,
+            spike: false,
+            sx: 0,
+            isFinish: true
+          });
+          game.goalGate = {
+            x: px + w * 0.52,
+            y: y - 96,
+            w: 42,
+            h: 96,
+            reached: false
+          };
+          return;
+        }
+      }
+
       const choices = safe ? [lowY, midY] : [0, highY, midY, lowY];
       const pick = choices[Math.floor(Math.random() * choices.length)];
+      const platNum = safe ? TOTAL_PLATFORMS : game.platformsSpawned;
 
       let newPlat;
       if (pick === 0) {
-        const gap = 155 + Math.random() * 80;
-        const w = 175 + Math.random() * 95;
+        const gap = 150 + Math.random() * 75;
+        const w = 180 + Math.random() * 90;
         const y = [highY, midY, lowY][Math.floor(Math.random() * 3)];
         const px = last.x + last.w + gap;
         newPlat = {
+          index: platNum,
           x: px, y, w, h: H - y + 40,
-          spike: Math.random() < (0.38 + game.stageIdx * 0.08),
+          spike: Math.random() < (0.36 + game.stageIdx * 0.08),
           sx: Math.round(w * (0.45 + Math.random() * 0.25))
         };
 
@@ -403,12 +481,13 @@
           used: false
         });
       } else {
-        const gap = safe ? 30 : 80 + Math.random() * 65;
-        const w = safe ? 310 : 175 + Math.random() * 110;
+        const gap = safe ? 30 : 80 + Math.random() * 60;
+        const w = safe ? 320 : 185 + Math.random() * 105;
         const px = last.x + last.w + gap;
         newPlat = {
+          index: platNum,
           x: px, y: pick, w, h: H - pick + 40,
-          spike: !safe && Math.random() < (0.45 + game.stageIdx * 0.08),
+          spike: !safe && Math.random() < (0.42 + game.stageIdx * 0.08),
           sx: Math.round(w * (0.42 + Math.random() * 0.28))
         };
 
@@ -419,19 +498,6 @@
             r: 17,
             mega: Math.random() < 0.3,
             used: false
-          });
-        }
-
-        if (!safe && w >= 195 && Math.random() < 0.34) {
-          const candidates = PORTAL_TYPES.filter((pt) => pt.mult !== game.speedMult);
-          const chosenPortal = candidates[Math.floor(Math.random() * candidates.length)];
-          game.portals.push({
-            x: px + w * 0.25,
-            y: pick - 92,
-            w: 26,
-            h: 92,
-            ...chosenPortal,
-            triggered: false
           });
         }
       }
@@ -469,14 +535,11 @@
       }
       hiEl.textContent = hiScore;
 
-      stageEl.textContent = `STAGE ${st.num}/3: ${st.name}`;
+      stageEl.textContent = `LEVEL ${st.num}/${STAGES.length}: ${st.name}`;
       stageEl.style.borderColor = st.accent;
       stageEl.style.color = st.accent;
 
-      const pInfo = PORTAL_TYPES.find((p) => p.mult === game.speedMult) || PORTAL_TYPES[0];
-      spdEl.textContent = `SPEED: ${pInfo.label}`;
-      spdEl.style.borderColor = pInfo.color;
-      spdEl.style.color = pInfo.color;
+      progEl.textContent = `PLATFORMS: ${Math.min(TOTAL_PLATFORMS, game.highestPlatform)}/${TOTAL_PLATFORMS}`;
 
       phaseEl.textContent = game.phase;
       phaseEl.style.background = game.phase === "PUZZLE" ? "#083344" : game.phase === "BOSS" ? "#3b0764" : "#450a0a";
@@ -484,12 +547,13 @@
       phaseEl.style.borderColor = game.phase === "PUZZLE" ? "#22d3ee" : game.phase === "BOSS" ? "#e879f9" : "#ef4444";
     };
 
-    const initStageWorld = (keepPlayerState = false) => {
+    const initStageWorld = () => {
       const st = getStage();
       game.phase = "PARKOUR";
-      game.speedMult = 1.0;
+      game.platformsSpawned = 2;
+      game.highestPlatform = 1;
+      game.goalGate = null;
       game.orbs = [];
-      game.portals = [];
       game.shots = [];
       game.boss = {
         x: W - 150,
@@ -500,21 +564,18 @@
         bolts: []
       };
 
-      if (!keepPlayerState) {
-        const startY = H - 115;
-        game.p = { x: 150, y: startY - 40, w: 32, h: 32, vy: 0, jumps: 0, rot: 0, trail: [] };
-        game.plats = [
-          { x: 0, y: startY, w: 580, h: 160, spike: false, sx: 0 },
-          { x: 720, y: startY - 40, w: 230, h: 200, spike: true, sx: 120 }
-        ];
-        game.orbs.push({ x: 645, y: startY - 68, r: 17, mega: false, used: false });
-        game.portals.push({
-          x: 440, y: startY - 92, w: 26, h: 92,
-          ...PORTAL_TYPES[1], triggered: false
-        });
-        while (game.plats[game.plats.length - 1].x < W + 450) spawnSegment();
+      const startY = H - 115;
+      game.p = { x: 150, y: startY - 40, w: 32, h: 32, vy: 0, jumps: 0, rot: 0, trail: [] };
+      game.plats = [
+        { index: 1, x: 0, y: startY, w: 540, h: 160, spike: false, sx: 0 },
+        { index: 2, x: 680, y: startY - 40, w: 230, h: 200, spike: true, sx: 120 }
+      ];
+      game.orbs.push({ x: 605, y: startY - 68, r: 17, mega: false, used: false });
+
+      while (game.plats[game.plats.length - 1].x < W + 450 && game.platformsSpawned < TOTAL_PLATFORMS) {
+        spawnSegment();
       }
-      showBanner(`STAGE ${st.num}: ${st.name}`, st.accent, 90);
+      showBanner(`LEVEL ${st.num}: ${st.name} (20 PLATFORMS)`, st.accent, 90);
     };
 
     const resetRun = () => {
@@ -529,7 +590,7 @@
       game.shake = 0;
       game.particles = [];
       game.rings = [];
-      initStageWorld(false);
+      initStageWorld();
       sfx(988, 0.06);
       setTimeout(() => sfx(1319, 0.11), 65);
       syncHud();
@@ -556,7 +617,7 @@
       game.phase = "BOSS";
       game.shake = 10;
       spawnParticles(W / 2, H * 0.36, "#22d3ee", 28);
-      showBanner(`STAGE ${getStage().num} BOSS ENGAGED!`, "#f0abfc", 70);
+      showBanner(`LEVEL ${getStage().num} GUARDIAN ENGAGED!`, "#f0abfc", 70);
       sfx(523, 0.06);
       setTimeout(() => sfx(659, 0.06), 60);
       setTimeout(() => sfx(784, 0.12), 120);
@@ -701,32 +762,14 @@
       p.vy = Math.min(MAX_FALL, p.vy + GRAVITY);
       p.y += p.vy;
 
-      const currentScroll = st.baseSpeed * game.speedMult;
+      const currentScroll = st.baseSpeed;
       for (const pl of game.plats) pl.x -= currentScroll;
       for (const orb of game.orbs) orb.x -= currentScroll;
-      for (const pt of game.portals) pt.x -= currentScroll;
+      if (game.goalGate) game.goalGate.x -= currentScroll;
 
       while (game.plats.length && game.plats[0].x + game.plats[0].w < -140) game.plats.shift();
       while (game.orbs.length && game.orbs[0].x < -80) game.orbs.shift();
-      while (game.portals.length && game.portals[0].x + game.portals[0].w < -80) game.portals.shift();
       while (game.plats[game.plats.length - 1].x < W + 450) spawnSegment();
-
-      for (const pt of game.portals) {
-        if (!pt.triggered &&
-            p.x + p.w > pt.x &&
-            p.x < pt.x + pt.w &&
-            p.y + p.h > pt.y &&
-            p.y < pt.y + pt.h) {
-          pt.triggered = true;
-          game.speedMult = pt.mult;
-          game.shake = 6;
-          game.rings.push({ x: pt.x + pt.w / 2, y: pt.y + pt.h / 2, r: 12, color: pt.color, life: 20 });
-          spawnParticles(pt.x + pt.w / 2, pt.y + pt.h / 2, pt.color, 18);
-          showBanner(`SPEED PORTAL: ${pt.label}`, pt.color, 55);
-          sfx(pt.mult > 1.4 ? 1046 : pt.mult > 1.1 ? 880 : 587, 0.09, "sawtooth", 0.07);
-          syncHud();
-        }
-      }
 
       let grounded = false;
       for (const pl of game.plats) {
@@ -735,6 +778,11 @@
           p.vy = 0;
           p.jumps = 0;
           grounded = true;
+
+          if (pl.index && pl.index > game.highestPlatform && pl.index <= TOTAL_PLATFORMS) {
+            game.highestPlatform = pl.index;
+            syncHud();
+          }
         }
         if (pl.spike) {
           const sx = pl.x + pl.sx;
@@ -745,10 +793,27 @@
         }
       }
 
+      // Check Platform #20 Goal Gate arrival
+      if (game.phase === "PARKOUR" && game.goalGate && !game.goalGate.reached) {
+        const g = game.goalGate;
+        if (p.x + p.w >= g.x) {
+          g.reached = true;
+          game.highestPlatform = TOTAL_PLATFORMS;
+          game.phase = "PUZZLE";
+          game.score += Math.round(50 * RUNNER.scoreMult);
+          game.rings.push({ x: g.x + g.w / 2, y: g.y + g.h / 2, r: 14, color: "#4ade80", life: 22 });
+          spawnParticles(g.x + g.w / 2, g.y + g.h / 2, "#4ade80", 26);
+          showBanner("GOAL GATE REACHED! SOLVE PUZZLE!", "#4ade80", 75);
+          sfx(740, 0.09);
+          setTimeout(() => sfx(988, 0.12), 70);
+          syncHud();
+        }
+      }
+
       // Snap upright on landing after full 360-degree mid-air flips
-      p.rot = grounded ? Math.round(p.rot / (Math.PI * 2)) * (Math.PI * 2) : p.rot + 0.16 * game.speedMult;
+      p.rot = grounded ? Math.round(p.rot / (Math.PI * 2)) * (Math.PI * 2) : p.rot + 0.16;
       p.trail.push({ x: p.x, y: p.y, rot: p.rot });
-      if (p.trail.length > (game.speedMult > 1.2 ? 10 : 7)) p.trail.shift();
+      if (p.trail.length > 7) p.trail.shift();
 
       if (p.y > H + 10) {
         game.mode = "DEATH";
@@ -765,11 +830,6 @@
           const add = Math.floor(game.scoreAcc);
           game.score += add;
           game.scoreAcc -= add;
-          if (game.score >= st.parkourGoal) {
-            game.score = st.parkourGoal;
-            game.phase = "PUZZLE";
-            sfx(740, 0.09);
-          }
           syncHud();
         }
       } else if (game.phase === "BOSS") {
@@ -823,7 +883,7 @@
               if (game.stageIdx < STAGES.length - 1) {
                 game.stageIdx += 1;
                 game.hp = Math.min(game.maxHp, game.hp + 50);
-                initStageWorld(true);
+                initStageWorld();
                 syncHud();
               } else {
                 game.mode = "WIN";
@@ -851,7 +911,7 @@
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = st.grid;
       ctx.lineWidth = 1;
-      const gridOff = (Date.now() * 0.08 * game.speedMult) % 44;
+      const gridOff = (Date.now() * 0.08) % 44;
       for (let x = -gridOff; x < W; x += 44) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -865,19 +925,6 @@
         ctx.stroke();
       }
 
-      if (game.mode === "PLAY" && game.speedMult > 1.1) {
-        ctx.strokeStyle = game.speedMult > 1.5 ? "rgba(244, 63, 94, 0.25)" : "rgba(74, 222, 128, 0.2)";
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 10; i++) {
-          const ly = ((i * 73 + Math.floor(Date.now() * 0.1)) % H);
-          const lx = W - ((Date.now() * (0.9 * game.speedMult) + i * 190) % (W + 200));
-          ctx.beginPath();
-          ctx.moveTo(lx, ly);
-          ctx.lineTo(lx + 95, ly);
-          ctx.stroke();
-        }
-      }
-
       const lava = ctx.createLinearGradient(0, H - 40, 0, H);
       lava.addColorStop(0, "rgba(0,0,0,0)");
       lava.addColorStop(1, st.accent + "66");
@@ -885,12 +932,20 @@
       ctx.fillRect(0, H - 40, W, 40);
 
       for (const pl of game.plats) {
-        ctx.fillStyle = st.platFill;
+        ctx.fillStyle = pl.isFinish ? "#052e16" : st.platFill;
         ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-        ctx.fillStyle = st.platTop;
+        ctx.fillStyle = pl.isFinish ? "#4ade80" : st.platTop;
         ctx.fillRect(pl.x, pl.y, pl.w, 4);
-        ctx.strokeStyle = st.platStroke;
+        ctx.strokeStyle = pl.isFinish ? "#15803d" : st.platStroke;
         ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+
+        // Subtle platform milestone number tag
+        if (pl.index && pl.index <= TOTAL_PLATFORMS) {
+          ctx.fillStyle = pl.isFinish ? "#4ade80" : "rgba(255,255,255,0.28)";
+          ctx.font = "800 11px system-ui, sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(`#${pl.index}`, pl.x + 8, pl.y + 18);
+        }
 
         if (pl.spike) {
           const sx = pl.x + pl.sx;
@@ -907,18 +962,20 @@
         }
       }
 
-      for (const pt of game.portals) {
+      // Draw Platform #20 Goal Gate
+      if (game.goalGate) {
+        const g = game.goalGate;
         ctx.save();
-        ctx.fillStyle = pt.glow;
-        ctx.fillRect(pt.x, pt.y, pt.w, pt.h);
-        ctx.strokeStyle = pt.color;
+        ctx.fillStyle = g.reached ? "rgba(74, 222, 128, 0.45)" : "rgba(74, 222, 128, 0.22)";
+        ctx.fillRect(g.x, g.y, g.w, g.h);
+        ctx.strokeStyle = "#4ade80";
         ctx.lineWidth = 3;
-        ctx.strokeRect(pt.x, pt.y, pt.w, pt.h);
+        ctx.strokeRect(g.x, g.y, g.w, g.h);
 
-        ctx.fillStyle = pt.color;
-        ctx.font = "900 11px system-ui, sans-serif";
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "900 12px system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(pt.label, pt.x + pt.w / 2, pt.y - 8);
+        ctx.fillText("GOAL GATE", g.x + g.w / 2, g.y - 10);
         ctx.restore();
       }
 
@@ -969,7 +1026,7 @@
         ctx.fillStyle = "#67e8f9";
         ctx.font = "800 15px system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`STAGE ${st.num} PUZZLE: PRESS [A + D] / [E] OR CLICK DIAMOND`, W / 2, py + 62);
+        ctx.fillText(`LEVEL ${st.num} PUZZLE: PRESS [A + D] / [E] OR CLICK DIAMOND`, W / 2, py + 62);
       }
 
       if (game.mode === "PLAY" && game.phase === "BOSS") {
@@ -1062,26 +1119,42 @@
           ctx.fillText("SHATTERED", W / 2, H / 2 - 30);
           ctx.fillStyle = "#fde047";
           ctx.font = "800 18px system-ui, sans-serif";
-          ctx.fillText(`STAGE ${st.num}/3   •   SCORE: ${Math.floor(game.score)}   •   HI: ${hiScore}`, W / 2, H / 2 + 8);
+          ctx.fillText(`LEVEL ${st.num}/${STAGES.length}   |   PLATFORM ${game.highestPlatform}/${TOTAL_PLATFORMS}   |   SCORE: ${Math.floor(game.score)}`, W / 2, H / 2 + 8);
           ctx.fillStyle = "#cbd5e1";
           ctx.font = "700 14px system-ui, sans-serif";
           ctx.fillText("PRESS [SPACE] OR CLICK TO RETRY", W / 2, H / 2 + 42);
         } else {
           ctx.fillStyle = "#4ade80";
-          ctx.font = "900 42px system-ui, sans-serif";
-          ctx.fillText("ALL 3 STAGES CLEARED!", W / 2, H / 2 - 58);
+          ctx.font = "900 40px system-ui, sans-serif";
+          ctx.fillText(
+            MAX_UNLOCKED_STAGES < 3
+              ? `PARKOUR LEVEL ${MAX_UNLOCKED_STAGES} CLEARED!`
+              : "ALL 3 PARKOUR LEVELS CLEARED!",
+            W / 2,
+            H / 2 - 66
+          );
 
           ctx.fillStyle = "#86efac";
           ctx.font = "900 20px system-ui, sans-serif";
-          ctx.fillText("[+] REWARD UNLOCKED: PARKOUR CHIKORITA PET", W / 2, H / 2 - 16);
+          ctx.fillText("[+] REWARD UNLOCKED: PARKOUR CHIKORITA PET", W / 2, H / 2 - 22);
 
           ctx.fillStyle = "#fde047";
           ctx.font = "900 18px system-ui, sans-serif";
-          ctx.fillText("[*] BADGE EARNED: PARKOUR MASTER", W / 2, H / 2 + 16);
+          ctx.fillText("[*] BADGE EARNED: PARKOUR MASTER", W / 2, H / 2 + 10);
+
+          if (MAX_UNLOCKED_STAGES < 3) {
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "800 15px system-ui, sans-serif";
+            ctx.fillText(
+              `Upgrade the Parkour Add-On to LV.${MAX_UNLOCKED_STAGES + 1} in the Add-Ons Workshop to unlock Level ${MAX_UNLOCKED_STAGES + 1}!`,
+              W / 2,
+              H / 2 + 42
+            );
+          }
 
           ctx.fillStyle = "#cbd5e1";
           ctx.font = "700 14px system-ui, sans-serif";
-          ctx.fillText(`FINAL SCORE: ${Math.floor(game.score)}   •   CLICK OR PRESS [SPACE] / [ESC] TO RETURN TO QUARRY`, W / 2, H / 2 + 56);
+          ctx.fillText(`FINAL SCORE: ${Math.floor(game.score)}   |   CLICK OR PRESS [SPACE] / [ESC] TO RETURN TO QUARRY`, W / 2, H / 2 + 76);
         }
       }
 
