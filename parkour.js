@@ -180,7 +180,7 @@
       } catch (_) {}
     };
 
-    // --- 3 Multi-Stage Progression Biomes (Boosted Speed) ---
+    // --- 3 Multi-Stage Progression Biomes ---
     const STAGES = [
       {
         num: 1,
@@ -317,7 +317,7 @@
     const resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas);
 
-    // Snappy Jump Physics matched to boosted scroll speeds
+    // Snappy Jump Physics matched to 60Hz fixed timestep
     const GRAVITY = 1.04;
     const JUMP_VEL = -15.4;
     const MAX_FALL = 21.0;
@@ -667,7 +667,7 @@
     };
     closeBtn.onclick = () => cleanup();
 
-    // --- Main Simulation Step ---
+    // --- Main Simulation Step (Locked to 60 Ticks/Sec) ---
     const update = () => {
       if (game.shake > 0) game.shake *= 0.85;
       if (game.bannerTimer > 0) game.bannerTimer--;
@@ -1088,9 +1088,23 @@
       ctx.restore();
     };
 
+    // --- 60 FPS Fixed-Timestep Loop (Prevents 120Hz Mac ProMotion Speedup) ---
     let rafId = null;
-    const loop = () => {
-      update();
+    const TARGET_FPS = 60;
+    const STEP_MS = 1000 / TARGET_FPS;
+    let lastTime = performance.now();
+    let accumulator = 0;
+
+    const loop = (now) => {
+      const frameDelta = Math.min(100, now - lastTime);
+      lastTime = now;
+      accumulator += frameDelta;
+
+      while (accumulator >= STEP_MS) {
+        update();
+        accumulator -= STEP_MS;
+      }
+
       draw();
       rafId = requestAnimationFrame(loop);
     };
@@ -1108,7 +1122,10 @@
 
     window.__scParkourCleanup = cleanup;
     resetRun();
-    loop();
+    rafId = requestAnimationFrame((now) => {
+      lastTime = now;
+      loop(now);
+    });
   }
 
   // Intercept Rock Chopper's "Enter Parkour" button once unlocked in the Quarry
