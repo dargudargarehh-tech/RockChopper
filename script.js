@@ -4,8 +4,292 @@
   const canvas = game.querySelector("#mineCanvas");
   const ctx = canvas.getContext("2d");
 
-  // Full-color Emoji Canvas Font Helper
-  const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+  // =========================================================
+  // ORIGINAL 16-BIT PIXEL ART SPRITE RENDERER (ZERO EMOJIS)
+  // =========================================================
+  function drawPixelSprite(targetCtx, spriteId, cx, cy, scale = 2) {
+    targetCtx.save();
+    targetCtx.translate(Math.round(cx), Math.round(cy));
+    const px = (x, y, w, h, color) => {
+      targetCtx.fillStyle = color;
+      targetCtx.fillRect(Math.round(x * scale), Math.round(y * scale), Math.round(w * scale), Math.round(h * scale));
+    };
+
+    switch (spriteId) {
+      case "neil":
+        px(-4, -7, 8, 14, "#090d0a");
+        px(-5, -5, 10, 10, "#090d0a");
+        px(-4, -6, 8, 3, "#d97706");
+        px(-3, -7, 6, 1, "#fbbf24");
+        px(2, -6, 3, 2, "#fef08a");
+        px(-3, -3, 6, 4, "#d99b66");
+        px(-4, -3, 2, 3, "#451a03");
+        px(1, -2, 1, 2, "#090d0a");
+        px(-4, 1, 8, 4, "#b45309");
+        px(-2, 1, 4, 4, "#f59e0b");
+        px(-4, 4, 8, 1, "#10b981");
+        px(-4, 5, 3, 2, "#292524");
+        px(1, 5, 3, 2, "#292524");
+        break;
+
+      case "xavier":
+        px(-4, -7, 8, 14, "#090d0a");
+        px(-5, -5, 10, 10, "#090d0a");
+        px(-4, -7, 8, 4, "#334155");
+        px(-3, -6, 6, 1, "#94a3b8");
+        px(-3, -3, 7, 3, "#0ea5e9");
+        px(-1, -2, 4, 1, "#bae6fd");
+        px(-5, 0, 10, 5, "#1d4ed8");
+        px(-3, 1, 6, 3, "#3b82f6");
+        px(-5, 0, 2, 3, "#64748b");
+        px(3, 0, 2, 3, "#64748b");
+        px(-4, 4, 8, 1, "#ef4444");
+        px(-4, 5, 3, 2, "#1e293b");
+        px(1, 5, 3, 2, "#1e293b");
+        break;
+
+      case "carter":
+        px(-4, -7, 8, 14, "#090d0a");
+        px(-5, -5, 10, 10, "#090d0a");
+        px(-4, -7, 8, 4, "#15803d");
+        px(-3, -6, 6, 2, "#22c55e");
+        px(-3, -3, 6, 4, "#f1c27d");
+        px(1, -2, 1, 2, "#090d0a");
+        px(-5, 0, 9, 2, "#a3e635");
+        px(-6, 1, 2, 3, "#84cc16");
+        px(-4, 2, 8, 3, "#166534");
+        px(-4, 5, 3, 2, "#713f12");
+        px(1, 5, 3, 2, "#713f12");
+        break;
+
+      case "hudson":
+        px(-4, -7, 8, 14, "#090d0a");
+        px(-4, -6, 8, 2, "#78350f");
+        px(-3, -4, 6, 4, "#e0ac69");
+        px(1, -3, 1, 2, "#090d0a");
+        px(-4, 0, 8, 5, "#991b1b");
+        px(-2, 0, 4, 5, "#fef3c7");
+        px(-1, 1, 2, 2, "#facc15");
+        px(-4, 5, 3, 2, "#1e293b");
+        px(1, 5, 3, 2, "#1e293b");
+        break;
+
+      case "phil":
+        px(-6, -6, 12, 2, "#92400e");
+        px(-4, -8, 8, 2, "#b45309");
+        px(-3, -4, 6, 3, "#d99b66");
+        px(-4, -1, 8, 3, "#e2e8f0");
+        px(-4, 2, 8, 3, "#1e3a8a");
+        px(-4, 5, 3, 2, "#292524");
+        px(1, 5, 3, 2, "#292524");
+        break;
+
+      case "tree":
+        px(-2, 4, 4, 4, "#451a03");
+        px(-7, 1, 14, 3, "#14532d");
+        px(-6, -2, 12, 3, "#166534");
+        px(-4, -5, 8, 3, "#15803d");
+        px(-2, -8, 4, 3, "#22c55e");
+        break;
+
+      case "gate":
+        px(-6, -7, 12, 14, "#090d0a");
+        px(-5, -7, 2, 14, "#b45309");
+        px(3, -7, 2, 14, "#b45309");
+        px(-3, -5, 6, 2, "#f59e0b");
+        px(-3, -1, 6, 2, "#f59e0b");
+        px(-3, 3, 6, 2, "#f59e0b");
+        break;
+
+      case "lock":
+        px(-3, -6, 6, 4, "#94a3b8");
+        px(-2, -5, 4, 3, "#450a0a");
+        px(-5, -2, 10, 8, "#dc2626");
+        px(-4, -1, 8, 6, "#f87171");
+        px(-1, 1, 2, 3, "#090d0a");
+        break;
+
+      case "stone":
+        px(-4, -3, 8, 6, "#4b5563");
+        px(-3, -4, 6, 7, "#9ca3af");
+        px(-2, -3, 3, 2, "#e5e7eb");
+        break;
+
+      case "iron":
+        px(-5, -2, 10, 5, "#475569");
+        px(-4, -3, 8, 4, "#cbd5e1");
+        px(-3, -2, 5, 1, "#ffffff");
+        break;
+
+      case "gem":
+        px(-4, -2, 8, 4, "#0284c7");
+        px(-3, -4, 6, 7, "#38bdf8");
+        px(-2, -3, 4, 2, "#bae6fd");
+        px(-1, 3, 2, 2, "#0369a1");
+        break;
+
+      case "gold":
+        px(-4, -4, 8, 8, "#b45309");
+        px(-3, -3, 6, 6, "#facc15");
+        px(-2, -2, 2, 2, "#fef9c3");
+        break;
+
+      case "egg":
+        px(-3, -5, 6, 10, "#d97706");
+        px(-4, -3, 8, 6, "#fef3c7");
+        px(-3, -4, 6, 8, "#fde68a");
+        px(-2, -2, 2, 2, "#4ade80");
+        px(1, 1, 2, 2, "#38bdf8");
+        break;
+
+      case "potion":
+        px(-2, -6, 4, 2, "#92400e");
+        px(-1, -4, 2, 2, "#cbd5e1");
+        px(-4, -2, 8, 7, "#991b1b");
+        px(-3, -1, 6, 5, "#ef4444");
+        px(-2, 0, 2, 2, "#fca5a5");
+        break;
+
+      case "wolf":
+        px(-6, -2, 11, 6, "#4b5563");
+        px(-6, -5, 4, 4, "#6b7280");
+        px(-6, -7, 1, 2, "#9ca3af");
+        px(-4, -7, 1, 2, "#9ca3af");
+        px(-8, -3, 3, 2, "#374151");
+        px(-5, -4, 1, 1, "#ef4444");
+        px(-5, 4, 2, 3, "#1f2937");
+        px(2, 4, 2, 3, "#1f2937");
+        px(5, -3, 3, 2, "#6b7280");
+        break;
+
+      case "boar":
+        px(-6, -3, 12, 7, "#78350f");
+        px(-5, -4, 10, 7, "#92400e");
+        px(-8, -1, 3, 3, "#b45309");
+        px(-8, 1, 2, 1, "#fef08a");
+        px(-5, -2, 1, 1, "#ef4444");
+        px(-4, 4, 2, 2, "#451a03");
+        px(3, 4, 2, 2, "#451a03");
+        break;
+
+      case "sentinel":
+        px(-5, -6, 10, 12, "#1e293b");
+        px(-4, -5, 8, 10, "#475569");
+        px(-3, -3, 2, 2, "#38bdf8");
+        px(1, -3, 2, 2, "#38bdf8");
+        px(-2, 1, 4, 2, "#0ea5e9");
+        break;
+
+      case "granite_gorgon":
+        px(-8, -8, 16, 16, "#431407");
+        px(-7, -7, 14, 14, "#9a3412");
+        px(-5, -4, 3, 2, "#fde047");
+        px(2, -4, 3, 2, "#fde047");
+        px(-4, 1, 8, 3, "#f97316");
+        px(-9, -3, 2, 8, "#7c2d12");
+        px(7, -3, 2, 8, "#7c2d12");
+        break;
+
+      case "magma_ignis":
+        px(-7, -8, 14, 15, "#7f1d1d");
+        px(-5, -6, 10, 12, "#dc2626");
+        px(-6, -9, 2, 3, "#facc15");
+        px(4, -9, 2, 3, "#facc15");
+        px(-4, -3, 2, 2, "#fef08a");
+        px(2, -3, 2, 2, "#fef08a");
+        px(-3, 1, 6, 4, "#f97316");
+        break;
+
+      case "crystal_sovereign":
+        px(-2, -9, 4, 18, "#0284c7");
+        px(-6, -6, 12, 12, "#0369a1");
+        px(-8, -3, 16, 6, "#38bdf8");
+        px(-3, -2, 6, 4, "#e0f2fe");
+        px(-1, -1, 2, 2, "#0f172a");
+        break;
+
+      case "void_kronos":
+        px(-7, -8, 14, 16, "#2e1065");
+        px(-6, -6, 12, 13, "#6b21a8");
+        px(-5, -9, 2, 2, "#facc15");
+        px(-1, -10, 2, 3, "#facc15");
+        px(3, -9, 2, 2, "#facc15");
+        px(-4, -3, 3, 2, "#f43f5e");
+        px(1, -3, 3, 2, "#f43f5e");
+        px(-3, 2, 6, 2, "#c084fc");
+        break;
+
+      case "refinery":
+        px(-6, -4, 12, 10, "#78350f");
+        px(-5, -3, 10, 8, "#b45309");
+        px(2, -8, 3, 5, "#475569");
+        px(-3, 0, 6, 5, "#f97316");
+        px(-2, 1, 4, 3, "#facc15");
+        break;
+
+      case "drill":
+        px(-5, -6, 10, 4, "#1d4ed8");
+        px(-4, -2, 8, 3, "#38bdf8");
+        px(-3, 1, 6, 3, "#94a3b8");
+        px(-1, 4, 2, 4, "#e2e8f0");
+        break;
+
+      case "incubator":
+        px(-6, -5, 12, 11, "#14532d");
+        px(-4, -4, 8, 8, "#0f172a");
+        px(-2, -2, 4, 5, "#fde68a");
+        px(-5, 4, 10, 2, "#4ade80");
+        break;
+
+      case "beacon":
+        px(-4, 2, 8, 5, "#4c1d95");
+        px(-3, -3, 6, 5, "#7c3aed");
+        px(-2, -7, 4, 4, "#c084fc");
+        px(-1, -8, 2, 2, "#fef08a");
+        break;
+
+      case "parkour":
+        px(-7, 2, 5, 4, "#475569");
+        px(2, -1, 5, 7, "#475569");
+        px(4, -6, 1, 5, "#facc15");
+        px(5, -6, 3, 2, "#a3e635");
+        break;
+
+      case "badge_star":
+        px(-3, -3, 6, 6, "#eab308");
+        px(-1, -5, 2, 10, "#facc15");
+        px(-5, -1, 10, 2, "#facc15");
+        px(-2, -2, 4, 4, "#fef9c3");
+        break;
+
+      case "flag_active":
+        px(-3, -6, 2, 13, "#e2e8f0");
+        px(-1, -6, 7, 5, "#22c55e");
+        px(1, -5, 3, 2, "#86efac");
+        break;
+
+      case "flag_idle":
+        px(-3, -6, 2, 13, "#94a3b8");
+        px(-1, -6, 7, 5, "#475569");
+        break;
+
+      case "trophy":
+        px(-5, -6, 10, 6, "#facc15");
+        px(-3, 0, 6, 3, "#eab308");
+        px(-1, 3, 2, 3, "#ca8a04");
+        px(-4, 6, 8, 2, "#78350f");
+        px(-2, -4, 2, 3, "#fef9c3");
+        break;
+
+      case "flame":
+        px(-3, -1, 6, 6, "#ef4444");
+        px(-2, -4, 4, 7, "#f97316");
+        px(-1, -6, 2, 7, "#facc15");
+        break;
+    }
+
+    targetCtx.restore();
+  }
 
   // Character Definitions
   const characters = {
@@ -546,7 +830,7 @@
         anyCompletedNow = true;
         state.dailyChallengesCompleted = (state.dailyChallengesCompleted || 0) + 1;
         gainXp(cfg.xp);
-        addLog(`📋 DAILY CHALLENGE COMPLETE: ${cfg.title}! (+${cfg.xp} XP)`);
+        addLog(`DAILY CHALLENGE COMPLETE: ${cfg.title}! (+${cfg.xp} XP)`);
         addFloatingText(state.player.x, state.player.y - 36, `DAILY COMPLETE! +${cfg.xp} XP`, "#38bdf8");
       }
     }
@@ -594,7 +878,7 @@
       card.innerHTML = `
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-weight:900; font-size:15px; color:${cfg.color};"><span class="emoji-color">${cfg.emoji}</span> ${cfg.title}</span>
+            <span style="font-weight:900; font-size:15px; color:${cfg.color};">${cfg.title}</span>
             <span style="font-size:11px; font-weight:900; color:#38bdf8;">+${cfg.xp} XP</span>
           </div>
           <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">${cfg.desc}</div>
@@ -649,7 +933,7 @@
   function saveProgress(showNotice = false) {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(buildSavePayload()));
-      if (showNotice) addLog("💾 Progress saved!");
+      if (showNotice) addLog("Progress saved!");
     } catch (err) {
       // Ignore storage quota errors in restricted frames
     }
@@ -732,7 +1016,7 @@
         c.classList.toggle("selected", c.dataset.char === state.selectedChar);
       });
       game.querySelector("#touchControls").classList.toggle("hidden", !state.touchVisible);
-      game.querySelector("#toggleTouchBtn").innerHTML = `<span class="emoji-color">📱</span> Touch: ${state.touchVisible ? "ON" : "OFF"}`;
+      game.querySelector("#toggleTouchBtn").innerHTML = `Touch: ${state.touchVisible ? "ON" : "OFF"}`;
       return true;
     } catch (err) {
       ensureDailyChallenges();
@@ -772,7 +1056,7 @@
     state.bootsCost = 30;
     applyCharacterStats(true);
     generateFloor();
-    addLog("🗑️ Save data reset to fresh game.");
+    addLog("Save data reset to fresh game.");
   }
 
   function getActiveChar() {
@@ -828,9 +1112,9 @@
       state.hp = state.maxHp;
     }
     const badgeTag = state.parkourMaster
-      ? ` <span style="color:#fde68a; border-left:1px solid #4a6352; padding-left:6px; margin-left:4px;"><span class="emoji-color">🏅</span> PARKOUR MASTER</span>`
+      ? ` <span style="color:#fde68a; border-left:1px solid #4a6352; padding-left:6px; margin-left:4px;">[*] PARKOUR MASTER</span>`
       : "";
-    game.querySelector("#activeMinerBadge").innerHTML = `<span class="emoji-color">${ch.avatar}</span> ${ch.name}${badgeTag}`;
+    game.querySelector("#activeMinerBadge").innerHTML = `[${ch.name.toUpperCase()}]${badgeTag}`;
     updateUI();
   }
 
@@ -954,9 +1238,9 @@
     pk.leapCooldown = 0;
   }
 
- function enterParkourCourse() {
+  function enterParkourCourse() {
     if ((state.addons.parkour || 0) <= 0) {
-      addLog("🔒 Build the Parkour Course Add-On first!");
+      addLog("[LOCKED] Build the Parkour Course Add-On first!");
       return;
     }
     if (typeof window.launchSmashCenterParkour === "function") {
@@ -971,7 +1255,7 @@
     state.petPos.x = state.player.x - 24;
     state.petPos.y = state.player.y;
     switchTab("quarryTab");
-    addLog("🏃 Entered the Smashcenter Parkour Course! Leap gaps with Space / CHOP!");
+    addLog("Entered the Smashcenter Parkour Course! Leap gaps with Space / CHOP!");
     addFloatingText(state.player.x, state.player.y - 28, "PARKOUR START!", "#a3e635");
     updateUI();
   }
@@ -984,7 +1268,7 @@
     state.petPos.y = state.player.y;
     updateUI();
     if (!completed) {
-      addLog("🚪 Exited Parkour Course back to Smashcenter.");
+      addLog("Exited Parkour Course back to Smashcenter.");
     }
   }
 
@@ -1005,19 +1289,17 @@
     state.gold += goldReward;
     gainXp(100);
 
-    if (state.parkour.active) {
-      exitParkourCourse(true);
-    }
+    exitParkourCourse(true);
     applyCharacterStats(false);
     spawnRockParticles(state.player.x, state.player.y, "#a3e635", 26);
 
     if (firstClear) {
-      addLog("🏅 PARKOUR MASTER BADGE UNLOCKED! Shown above your character & on the Leaderboard!");
-      addLog("🌿 NEW PET UNLOCKED: Parkour Chikorita (+14 ATK, +40 HP, +0.85 Speed, +20% Gold)!");
-      addFloatingText(state.player.x, state.player.y - 44, "🏅 PARKOUR MASTER!", "#fde68a");
-      addFloatingText(state.player.x, state.player.y - 24, "🌿 GOT PARKOUR CHIKORITA!", "#a3e635");
+      addLog("PARKOUR MASTER BADGE UNLOCKED! Shown above your character & on the Leaderboard!");
+      addLog("NEW PET UNLOCKED: Parkour Chikorita (+14 ATK, +40 HP, +0.85 Speed, +20% Gold)!");
+      addFloatingText(state.player.x, state.player.y - 44, "PARKOUR MASTER!", "#fde68a");
+      addFloatingText(state.player.x, state.player.y - 24, "GOT PARKOUR CHIKORITA!", "#a3e635");
     } else {
-      addLog(`🏆 Cleared Parkour Course again! (+${goldReward}G & +100 XP)`);
+      addLog(`Cleared Parkour Course again! (+${goldReward}G & +100 XP)`);
       addFloatingText(state.player.x, state.player.y - 28, `COURSE CLEAR! +${goldReward}G`, "#a3e635");
     }
 
@@ -1030,6 +1312,7 @@
   }
 
   window.grantRockChopperParkourRewards = handleParkourCompleted;
+
   function parkourLeap() {
     const pk = state.parkour;
     if (pk.leapTimer > 0 || pk.leapCooldown > 0) return;
@@ -1215,31 +1498,21 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(hz.x, hz.y, hz.w, hz.h);
       if (isActive) {
-        ctx.fillStyle = "#ffffff";
-        ctx.font = EMOJI_FONT(20);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🔥", hz.x + hz.w / 2, hz.y + hz.h / 2);
+        drawPixelSprite(ctx, "flame", hz.x + hz.w / 2, hz.y + hz.h / 2, 1.8);
       }
     }
 
     for (const cp of pk.checkpoints) {
-      ctx.fillStyle = "#ffffff";
-      ctx.font = EMOJI_FONT(24);
+      drawPixelSprite(ctx, cp.reached ? "flag_active" : "flag_idle", cp.x, cp.y, 2.0);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(cp.reached ? "🚩" : "🏳️", cp.x, cp.y);
       ctx.font = "bold 10px 'Courier New', monospace";
       ctx.fillStyle = cp.reached ? "#4ade80" : "#cbd5e1";
       ctx.fillText(cp.label, cp.x, cp.y - 20);
     }
 
     const bob = Math.round(Math.sin(Date.now() * 0.007) * 4);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = EMOJI_FONT(34);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🏆", pk.finish.x, pk.finish.y + bob);
+    drawPixelSprite(ctx, "trophy", pk.finish.x, pk.finish.y + bob, 2.4);
     ctx.font = "bold 11px 'Courier New', monospace";
     ctx.fillStyle = "#fde047";
     ctx.fillText("FINISH", pk.finish.x, pk.finish.y - 26);
@@ -1260,11 +1533,7 @@
     ctx.fillRect(-12, 11, 24, 6);
 
     ctx.translate(0, -Math.round(leapLift));
-    ctx.fillStyle = "#ffffff";
-    ctx.font = EMOJI_FONT(30);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(ch.avatar, 0, 0);
+    drawPixelSprite(ctx, state.selectedChar, 0, 0, 2.4);
 
     drawCharacterHeader(ch.name.toUpperCase());
     ctx.restore();
@@ -1296,7 +1565,7 @@
     ctx.fillStyle = "#a3e635";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(`🏃 PARKOUR COURSE | CP ${pk.checkpointIdx}/3`, barX + 10, 27);
+    ctx.fillText(`PARKOUR COURSE | CP ${pk.checkpointIdx}/3`, barX + 10, 27);
 
     ctx.fillStyle = pk.leapCooldown === 0 ? "#fde047" : "#9ca3af";
     ctx.textAlign = "right";
@@ -1337,7 +1606,7 @@
       hitFlash: 0
     };
 
-    addLog(`👹 BOSS ALERT: ${template.name} (${maxHp} HP) has appeared!`);
+    addLog(`BOSS ALERT: ${template.name} (${maxHp} HP) has appeared!`);
     addFloatingText(state.player.x, state.player.y - 34, `BOSS: ${template.name}!`, template.color);
     updateUI();
   }
@@ -1348,7 +1617,7 @@
     state.boss = null;
 
     spawnRockParticles(boss.x, boss.y, boss.color, 26);
-    addLog(`🏆 DEFEATED ${boss.name}! (+${boss.xp} XP)`);
+    addLog(`DEFEATED ${boss.name}! (+${boss.xp} XP)`);
     addFloatingText(boss.x, boss.y - 24, "BOSS DEFEATED!", "#fbbf24");
     gainXp(boss.xp);
     recordDailyProgress("bosses", 1);
@@ -1364,7 +1633,7 @@
       state.bossRelics[relic.id] = true;
       state.maxHp = getTotalMaxHp();
       state.hp = Math.min(state.maxHp, state.hp + 60);
-      addLog(`👑 RARE BOSS RELIC DROPPED: ${relic.emoji} ${relic.name} (${relic.bonusText})!`);
+      addLog(`RARE BOSS RELIC DROPPED: ${relic.emoji} ${relic.name} (${relic.bonusText})!`);
       addFloatingText(boss.x, boss.y - 42, `RELIC: ${relic.name.toUpperCase()}!`, relic.color);
     }
 
@@ -1375,7 +1644,7 @@
         state.maxHp = getTotalMaxHp();
         state.hp = Math.min(state.maxHp, state.hp + 45);
       }
-      addLog(`🐉 MYTHIC BOSS DROP: Pyre Drake companion joined your Pen!`);
+      addLog(`MYTHIC BOSS DROP: Pyre Drake companion joined your Pen!`);
       addFloatingText(boss.x, boss.y - 58, "MYTHIC PET: PYRE DRAKE!", "#f43f5e");
     }
 
@@ -1399,7 +1668,7 @@
     listEl.innerHTML = owned
       .map(
         (r) =>
-          `<span class="rarity-tag" title="${r.bonusText}" style="color:${r.color}; border-color:${r.color};"><span class="emoji-color">${r.emoji}</span> ${r.name}</span>`
+          `<span class="rarity-tag" title="${r.bonusText}" style="color:${r.color}; border-color:${r.color};">${r.name}</span>`
       )
       .join("");
   }
@@ -1419,9 +1688,9 @@
 
   function formatOreCost(cost) {
     const parts = [];
-    if (cost.stone > 0) parts.push(`🪨 ${cost.stone} STN`);
-    if (cost.iron > 0) parts.push(`🔩 ${cost.iron} IRN`);
-    if (cost.gems > 0) parts.push(`💎 ${cost.gems} GEM`);
+    if (cost.stone > 0) parts.push(`${cost.stone} STN`);
+    if (cost.iron > 0) parts.push(`${cost.iron} IRN`);
+    if (cost.gems > 0) parts.push(`${cost.gems} GEM`);
     return parts.join(" • ");
   }
 
@@ -1431,7 +1700,7 @@
     state.gold -= cfg.blueprintCost;
     state.blueprints[addonId] = true;
     game.querySelector("#hudsonSpeech").textContent = `"Sold! Take that ${cfg.name} Blueprint over to the Add-Ons tab and craft it with your ores!"`;
-    addLog(`📐 Bought ${cfg.name} Blueprint from Hudson (${cfg.blueprintCost}G)!`);
+    addLog(`Bought ${cfg.name} Blueprint from Hudson (${cfg.blueprintCost}G)!`);
     saveProgress();
     updateUI();
   }
@@ -1458,9 +1727,9 @@
 
     const speech = game.querySelector("#addonWorkshopSpeech");
     if (speech) {
-      speech.innerHTML = `🏗️ Constructed <b style="color:${cfg.color};">${cfg.name} (LV.${nextLv})</b> in your Smashcenter Base Camp!`;
+      speech.innerHTML = `Constructed <b style="color:${cfg.color};">${cfg.name} (LV.${nextLv})</b> in your Smashcenter Base Camp!`;
     }
-    addLog(`🏗️ Built ${cfg.name} LV.${nextLv} in Smashcenter!`);
+    addLog(`Built ${cfg.name} LV.${nextLv} in Smashcenter!`);
     addFloatingText(state.player.x, state.player.y - 28, `${cfg.name.toUpperCase()} LV.${nextLv}!`, cfg.color);
     saveProgress();
     updateUI();
@@ -1495,7 +1764,7 @@
         card.className = "shop-item";
         card.innerHTML = `
           <div>
-            <div style="font-weight:900; font-size:15px; color:${cfg.color};"><span class="emoji-color">${cfg.emoji}</span> ${cfg.name.toUpperCase()} BLUEPRINT</div>
+            <div style="font-weight:900; font-size:15px; color:${cfg.color};">${cfg.name.toUpperCase()} BLUEPRINT</div>
             <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">${cfg.desc}</div>
             <div style="font-size:11px; color:#fde68a; margin-top:5px;">Build Cost (LV.1): <b>${formatOreCost(lv1Cost)}</b></div>
           </div>
@@ -1525,7 +1794,7 @@
         card.innerHTML = `
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-weight:900; font-size:15px; color:${cfg.color};"><span class="emoji-color">${cfg.emoji}</span> ${cfg.name}</span>
+              <span style="font-weight:900; font-size:15px; color:${cfg.color};">${cfg.name}</span>
               <span style="font-size:11px; font-weight:900; color:${curLv > 0 ? "#4ade80" : "#9ca3af"};">
                 ${curLv > 0 ? `BUILT: LV.${curLv}/${cfg.maxLevel}` : "NOT BUILT"}
               </span>
@@ -1549,7 +1818,7 @@
                 ? "BUILD ADD-ON"
                 : `UPGRADE TO LV.${curLv + 1}`}
             </button>
-            ${isParkourBuilt ? `<button class="mini-btn enter-pk-btn" style="background:#15803d; border-color:#4ade80;">🏃 ENTER COURSE</button>` : ""}
+            ${isParkourBuilt ? `<button class="mini-btn enter-pk-btn" style="background:#15803d; border-color:#4ade80;">ENTER COURSE</button>` : ""}
           </div>
         `;
         card.querySelector(".craft-addon-btn").addEventListener("click", () => craftOrUpgradeAddon(cfg.id));
@@ -1591,9 +1860,9 @@
 
     const speech = game.querySelector("#petHatchSpeech");
     if (speech) {
-      speech.innerHTML = `🐣 Your Quarry Egg cracked open and hatched <b style="color:${hatched.color};">${hatched.name}</b> (${hatched.rarity})!`;
+      speech.innerHTML = `Your Quarry Egg cracked open and hatched <b style="color:${hatched.color};">${hatched.name}</b> (${hatched.rarity})!`;
     }
-    addLog(`🐣 Hatched ${hatched.name} (${hatched.rarity}) from a Quarry Egg!`);
+    addLog(`Hatched ${hatched.name} (${hatched.rarity}) from a Quarry Egg!`);
     addFloatingText(state.player.x, state.player.y - 28, `HATCHED ${hatched.name.toUpperCase()}!`, hatched.color);
     saveProgress();
     updateUI();
@@ -1637,7 +1906,7 @@
       btn.addEventListener("click", () => {
         if (count > 0) {
           equipPet(pet.id);
-          addLog(`🐾 Equipped ${pet.name}!`);
+          addLog(`Equipped ${pet.name}!`);
         }
       });
 
@@ -1789,11 +2058,11 @@
     if (pkBtn) {
       pkBtn.style.display = pkBuilt ? "inline-block" : "none";
       if (state.parkour.active) {
-        pkBtn.innerHTML = `<span class="emoji-color">🚪</span> Exit Parkour`;
+        pkBtn.innerHTML = `Exit Parkour`;
         pkBtn.style.background = "#991b1b";
         pkBtn.style.borderColor = "#f87171";
       } else {
-        pkBtn.innerHTML = `<span class="emoji-color">🏃</span> Enter Parkour`;
+        pkBtn.innerHTML = `Enter Parkour`;
         pkBtn.style.background = "#15803d";
         pkBtn.style.borderColor = "#4ade80";
       }
@@ -1802,22 +2071,22 @@
     if (state.parkour.active) {
       if (summonBtn) summonBtn.style.display = "none";
       if (newFloorBtn) newFloorBtn.style.display = "none";
-      if (hintText) hintText.innerHTML = `Parkour: <b>WASD / Arrows / D-Pad</b> • Leap Gaps: <b>Space / Click / LEAP</b> • Reach <span class="emoji-color">🏆</span>`;
+      if (hintText) hintText.innerHTML = `Parkour: <b>WASD / Arrows / D-Pad</b> • Leap Gaps: <b>Space / Click / LEAP</b> • Reach <b>FINISH</b>`;
       if (touchIcon) touchIcon.textContent = "🏃";
       if (touchLabel) touchLabel.textContent = "LEAP";
     } else {
       if (summonBtn) {
         summonBtn.style.display = "inline-block";
         if (state.boss) {
-          summonBtn.innerHTML = `<span class="emoji-color">👹</span> Boss Active!`;
+          summonBtn.innerHTML = `Boss Active!`;
           summonBtn.disabled = true;
         } else {
-          summonBtn.innerHTML = `<span class="emoji-color">👹</span> Summon Boss (15 STN)`;
+          summonBtn.innerHTML = `Summon Boss (15 STN)`;
           summonBtn.disabled = state.stone < 15;
         }
       }
       if (newFloorBtn) newFloorBtn.style.display = "inline-block";
-      if (hintText) hintText.innerHTML = `Move: <b>WASD / Arrows / D-Pad</b> • Chop: <b>Space / Click / CHOP</b> • Find <span class="emoji-color">🪜</span> <b>Gate</b>`;
+      if (hintText) hintText.innerHTML = `Move: <b>WASD / Arrows / D-Pad</b> • Chop: <b>Space / Click / CHOP</b> • Find <b>Gate</b>`;
       if (touchIcon) touchIcon.textContent = "⛏️";
       if (touchLabel) touchLabel.textContent = "CHOP";
     }
@@ -1914,7 +2183,7 @@
 
       if (cell.hasGate) {
         state.grid[r][c] = { type: "gate" };
-        addLog("🪜 Zone Gate uncovered! Step on it to advance.");
+        addLog("Zone Gate uncovered! Step on it to advance.");
         addFloatingText(cx, cy, "NEXT ZONE GATE!", "#4ade80");
       } else {
         state.grid[r][c] = { type: "ground", variant: (r + c) % 3 };
@@ -1946,7 +2215,7 @@
             amount: 1,
             emoji: "🥚"
           });
-          addLog(`🥚 A Quarry Egg popped out of the ${brokenRarity.label} rock!`);
+          addLog(`A Quarry Egg popped out of the ${brokenRarity.label} rock!`);
         }
 
         if (brokenRarity.xp >= 24) {
@@ -2116,7 +2385,7 @@
         }
       } else {
         state.floor += 1;
-        addLog(`⛰️ Entered Zone ${state.floor}! Higher Galactic & Apex odds!`);
+        addLog(`Entered Zone ${state.floor}! Higher Galactic & Apex odds!`);
         recordDailyProgress("zones", 1);
         saveProgress();
         generateFloor();
@@ -2164,7 +2433,7 @@
             p.invuln = 45;
             addFloatingText(p.x, p.y - 22, `-${slamDmg} SLAM!`, "#ef4444");
             if (state.hp <= 0) {
-              addLog(`💀 ${getActiveChar().name} was crushed by ${b.name}! Returned to Zone 1 Camp.`);
+              addLog(`${getActiveChar().name} was crushed by ${b.name}! Returned to Zone 1 Camp.`);
               state.floor = 1;
               state.hp = state.maxHp;
               saveProgress();
@@ -2193,7 +2462,7 @@
           p.invuln = 45;
           addFloatingText(p.x, p.y - 20, `-${b.atk} HP`, "#ef4444");
           if (state.hp <= 0) {
-            addLog(`💀 ${getActiveChar().name} fainted against ${b.name}! Returned to Zone 1 Camp.`);
+            addLog(`${getActiveChar().name} fainted against ${b.name}! Returned to Zone 1 Camp.`);
             state.floor = 1;
             state.hp = state.maxHp;
             saveProgress();
@@ -2219,7 +2488,7 @@
         p.invuln = 45;
         addFloatingText(p.x, p.y - 20, `-${e.atk} HP`, "#ef4444");
         if (state.hp <= 0) {
-          addLog(`💀 ${getActiveChar().name} fainted! Returned to Zone 1 Camp.`);
+          addLog(`${getActiveChar().name} fainted! Returned to Zone 1 Camp.`);
           state.floor = 1;
           state.hp = state.maxHp;
           saveProgress();
@@ -2263,9 +2532,10 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-bw / 2, by, bw, bh);
 
+      drawPixelSprite(ctx, "badge_star", -bw / 2 + 10, by + bh / 2, 1.1);
       ctx.font = "bold 9px 'Courier New', monospace";
       ctx.fillStyle = "#fef08a";
-      ctx.fillText("🏅 PARKOUR MASTER", 0, by + bh / 2 + 0.5);
+      ctx.fillText("PARKOUR MASTER", 7, by + bh / 2 + 0.5);
     }
   }
 
@@ -2290,11 +2560,9 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(-14, -10, 28, 22);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = EMOJI_FONT(20);
+      drawPixelSprite(ctx, cfg.id, 0, 1 + Math.round(pulse), 1.8);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(cfg.emoji, 0, 1 + Math.round(pulse));
 
       ctx.font = "bold 9px 'Courier New', monospace";
       ctx.fillStyle = cfg.color;
@@ -2518,11 +2786,7 @@
           ctx.strokeStyle = locked ? "#f87171" : "#4ade80";
           ctx.lineWidth = 3;
           ctx.strokeRect(x + 6, y + 6, TILE - 12, TILE - 12);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = EMOJI_FONT(24);
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(locked ? "🔒" : "🪜", x + TILE / 2, y + TILE / 2);
+          drawPixelSprite(ctx, locked ? "lock" : "gate", x + TILE / 2, y + TILE / 2, 2.2);
         }
       }
     }
@@ -2541,34 +2805,27 @@
 
     drawCampAddons();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = EMOJI_FONT(34);
     for (const tree of state.trees) {
-      ctx.fillText("🌲", tree.x, tree.y);
+      drawPixelSprite(ctx, "tree", tree.x, tree.y, 2.4);
     }
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = EMOJI_FONT(28);
-    ctx.fillText("🧑‍💼", TILE * 4.5, TILE * 1.5);
-    ctx.fillText("🕵️‍♂️", TILE * 5.5, TILE * 2.2);
+    drawPixelSprite(ctx, "hudson", TILE * 4.5, TILE * 1.5, 2.3);
+    drawPixelSprite(ctx, "phil", TILE * 5.5, TILE * 2.2, 2.3);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.font = "bold 10px 'Courier New', monospace";
     ctx.fillStyle = "#fef08a";
-    ctx.fillText("HUDSON", TILE * 4.5, TILE * 1.5 - 20);
-    ctx.fillText("PROSPECTOR PHIL", TILE * 5.5, TILE * 2.2 - 20);
+    ctx.fillText("HUDSON", TILE * 4.5, TILE * 1.5 - 22);
+    ctx.fillText("PROSPECTOR PHIL", TILE * 5.5, TILE * 2.2 - 22);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = EMOJI_FONT(22);
     for (const d of state.drops) {
       const bob = Math.round(Math.sin(Date.now() * 0.008 + d.x) * 3);
-      ctx.fillText(d.emoji, Math.round(d.x), Math.round(d.y) + bob);
+      drawPixelSprite(ctx, d.type, d.x, d.y + bob, 2.1);
     }
 
     for (const e of state.enemies) {
-      ctx.fillStyle = "#ffffff";
-      ctx.font = EMOJI_FONT(28);
-      ctx.fillText(e.emoji, Math.round(e.x), Math.round(e.y));
+      const eSprite = e.name === "Quarry Wolf" ? "wolf" : e.name === "Wild Boar" ? "boar" : "sentinel";
+      drawPixelSprite(ctx, eSprite, e.x, e.y, 2.3);
       ctx.fillStyle = "#090d0a";
       ctx.fillRect(Math.round(e.x) - 16, Math.round(e.y) - 22, 32, 5);
       ctx.fillStyle = "#ef4444";
@@ -2595,15 +2852,13 @@
       ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.fillRect(bx - 22, by + 16, 44, 10);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = EMOJI_FONT(44);
+      drawPixelSprite(ctx, b.id, bx, by, 2.8);
+
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(b.emoji, bx, by);
-
       ctx.font = "bold 10px 'Courier New', monospace";
       ctx.fillStyle = b.color;
-      ctx.fillText("★ BOSS ★", bx, by - 30);
+      ctx.fillText("★ BOSS ★", bx, by - 32);
     }
 
     const activePet = getActivePet();
@@ -2624,11 +2879,7 @@
       ctx.globalAlpha = 0.55;
     }
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = EMOJI_FONT(30);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(ch.avatar, 0, 0);
+    drawPixelSprite(ctx, state.selectedChar, 0, 0, 2.4);
     ctx.globalAlpha = 1;
 
     drawCharacterHeader(ch.name.toUpperCase());
@@ -2682,7 +2933,7 @@
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(`${b.emoji} ${b.name}`, barX + 2, barY);
+      ctx.fillText(`[BOSS] ${b.name}`, barX + 2, barY);
       ctx.textAlign = "right";
       ctx.fillText(`${Math.max(0, b.hp)}/${b.maxHp} HP`, barX + barW - 2, barY);
     }
@@ -2730,7 +2981,7 @@
   game.querySelector("#toggleTouchBtn").addEventListener("click", (e) => {
     state.touchVisible = !state.touchVisible;
     game.querySelector("#touchControls").classList.toggle("hidden", !state.touchVisible);
-    e.currentTarget.innerHTML = `<span class="emoji-color">📱</span> Touch: ${state.touchVisible ? "ON" : "OFF"}`;
+    e.currentTarget.innerHTML = `Touch: ${state.touchVisible ? "ON" : "OFF"}`;
     saveProgress();
   });
 
@@ -2885,7 +3136,7 @@
   game.querySelector("#sideHatchBtn").addEventListener("click", hatchEgg);
   game.querySelector("#unequipPetBtn").addEventListener("click", () => {
     equipPet(null);
-    addLog("🐾 Unequipped pet companion.");
+    addLog("Unequipped pet companion.");
   });
 
   game.querySelector("#manualSaveBtn").addEventListener("click", () => saveProgress(true));
@@ -3048,7 +3299,7 @@
       const rankColor = idx === 0 ? "#fbbf24" : idx === 1 ? "#e2e8f0" : idx === 2 ? "#d97706" : "#9ca3af";
       const hasParkourBadge = Boolean(row.parkourMaster || (isMe && state.parkourMaster));
       const badgeHtml = hasParkourBadge
-        ? `<div style="margin-top:4px;"><span style="display:inline-block; background:#14532d; border:1px solid #facc15; color:#fef08a; font-size:10px; font-weight:900; padding:1px 6px;"><span class="emoji-color">🏅</span> PARKOUR MASTER</span></div>`
+        ? `<div style="margin-top:4px;"><span style="display:inline-block; background:#14532d; border:1px solid #facc15; color:#fef08a; font-size:10px; font-weight:900; padding:1px 6px;">[*] PARKOUR MASTER</span></div>`
         : "";
 
       if (leaderboardMode === "daily") {
@@ -3060,7 +3311,7 @@
               ${badgeHtml}
             </td>
             <td style="padding:8px; color:#cbd5e1;">${row.miner || "Neil"}</td>
-            <td style="padding:8px; font-weight:900; color:#38bdf8;"><span class="emoji-color">📋</span> ${row.dailyCount.toLocaleString()} Completed</td>
+            <td style="padding:8px; font-weight:900; color:#38bdf8;">${row.dailyCount.toLocaleString()} Completed</td>
             <td style="padding:8px; color:#fbbf24;">LV.${row.level || 1}</td>
             <td style="padding:8px; color:#4ade80;">Zone ${row.zone || 1}</td>
           </tr>
@@ -3143,12 +3394,12 @@
             const snap = await savesRef.child(user.uid).once("value");
             if (snap.exists()) {
               applyCloudSaveData(snap.val());
-              addLog(`☁️ Loaded cloud save for ${loggedInAlias} (Zone ${state.floor}, LV.${state.level})!`);
+              addLog(`Loaded cloud save for ${loggedInAlias} (Zone ${state.floor}, LV.${state.level})!`);
             } else {
               syncAccountToCloud();
             }
           } catch (err) {
-            addLog(`⚠️ Cloud save sync warning: ${err.message}`);
+            addLog(`Cloud save sync warning: ${err.message}`);
           }
         }
         syncAccountToCloud();
@@ -3174,7 +3425,7 @@
       await cred.user.updateProfile({ displayName: username });
       loggedInAlias = username;
       syncAccountToCloud();
-      addLog(`🏆 Created Miner Account: ${username}!`);
+      addLog(`Created Miner Account: ${username}!`);
       updateAuthBanner();
     } catch (err) {
       game.querySelector("#authStatusMsg").textContent = "Account error: " + err.message;
@@ -3190,7 +3441,7 @@
     try {
       const cred = await auth.signInWithEmailAndPassword(toMinerEmail(username), password);
       loggedInAlias = cred.user.displayName || username;
-      addLog(`🏆 Logged in as ${loggedInAlias}!`);
+      addLog(`Logged in as ${loggedInAlias}!`);
       updateAuthBanner();
     } catch (err) {
       game.querySelector("#authStatusMsg").textContent = "Login failed: " + err.message;
@@ -3206,7 +3457,7 @@
   game.querySelector("#syncScoreBtn").addEventListener("click", () => {
     syncAccountToCloud();
     updateAuthBanner();
-    addLog("☁️ Synced full save, daily challenges, badges & score to your account!");
+    addLog("Synced full save, daily challenges, badges & score to your account!");
   });
 
   game.querySelector("#resetSaveBtn").addEventListener("click", () => {
@@ -3231,7 +3482,7 @@
   const loaded = loadProgress();
   updateUI();
   if (loaded) {
-    addLog(`💾 Loaded saved game (Zone ${state.floor}, LV.${state.level}, ${state.gold}G).`);
+    addLog(`Loaded saved game (Zone ${state.floor}, LV.${state.level}, ${state.gold}G).`);
   }
 
   loop();
