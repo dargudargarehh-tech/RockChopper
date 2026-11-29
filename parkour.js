@@ -6,7 +6,7 @@
       label: "NEIL • ALL-ROUNDER",
       maxHp: 110,
       maxJumps: 2,
-      airSpeed: 5.8,
+      airSpeed: 5.2,
       scoreMult: 1.3, // +30% score perk
       primary: "#f59e0b"
     },
@@ -15,7 +15,7 @@
       label: "XAVIER • HEAVY CRUSHER",
       maxHp: 145, // Heavy armor HP
       maxJumps: 2,
-      airSpeed: 5.2,
+      airSpeed: 4.8,
       scoreMult: 1.0,
       primary: "#3b82f6"
     },
@@ -24,7 +24,7 @@
       label: "CARTER • TRAILBLAZER SCOUT",
       maxHp: 95,
       maxJumps: 2,
-      airSpeed: 7.6, // +35% air shift speed perk
+      airSpeed: 6.8, // +35% air shift speed perk
       scoreMult: 1.1,
       primary: "#22c55e"
     }
@@ -210,7 +210,7 @@
 
     const TOTAL_PLATFORMS = 20;
 
-    // --- 3 Progression Biomes (Unlocked by Parkour Add-On Level 1, 2, 3) ---
+    // --- 3 Progression Biomes (Slower pacing, Unlocked by Parkour Add-On Level 1, 2, 3) ---
     const ALL_STAGES = [
       {
         num: 1,
@@ -221,7 +221,7 @@
         platTop: "#ef4444",
         platStroke: "#7f1d1d",
         accent: "#ef4444",
-        baseSpeed: 8.6,
+        baseSpeed: 6.4,
         clearBonus: 150
       },
       {
@@ -233,7 +233,7 @@
         platTop: "#f97316",
         platStroke: "#9a3412",
         accent: "#f97316",
-        baseSpeed: 9.5,
+        baseSpeed: 7.2,
         clearBonus: 220
       },
       {
@@ -245,14 +245,14 @@
         platTop: "#a855f7",
         platStroke: "#6b21a8",
         accent: "#c084fc",
-        baseSpeed: 10.4,
+        baseSpeed: 8.0,
         clearBonus: 300
       }
     ];
 
     const STAGES = ALL_STAGES.slice(0, MAX_UNLOCKED_STAGES);
 
-    // --- Full-Screen Overlay Shell (Pure Parkour, Zero Emojis) ---
+    // --- Full-Screen Overlay Shell (Pure Parkour, No Spikes, Zero Emojis) ---
     const overlay = document.createElement("div");
     Object.assign(overlay.style, {
       position: "fixed",
@@ -273,7 +273,6 @@
       <!-- TOP HUD BAR -->
       <div style="flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px;background:#14060b;border-bottom:2px solid #450a0a;font-weight:800;font-size:13px;z-index:20;">
         <div style="display:flex;align-items:center;gap:12px;">
-          <div id="scp-pips" style="display:flex;gap:5px;"></div>
           <span id="scp-miner" style="padding:3px 9px;border-radius:6px;font-size:11px;background:#1c1917;color:${RUNNER.primary};border:1px solid ${RUNNER.primary};">${RUNNER.label}</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
@@ -305,7 +304,6 @@
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    const pipsWrap = overlay.querySelector("#scp-pips");
     const stageEl = overlay.querySelector("#scp-stage");
     const progEl = overlay.querySelector("#scp-prog");
     const scoreEl = overlay.querySelector("#scp-score");
@@ -329,10 +327,10 @@
     const resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas);
 
-    // Snappy Jump Physics matched to 60Hz fixed timestep
-    const GRAVITY = 1.04;
-    const JUMP_VEL = -15.4;
-    const MAX_FALL = 21.0;
+    // Jump Physics matched to 60Hz fixed timestep
+    const GRAVITY = 0.94;
+    const JUMP_VEL = -14.8;
+    const MAX_FALL = 19.5;
 
     let hiScore = Number(localStorage.getItem("scp_full_hi") || 0);
     hiEl.textContent = hiScore;
@@ -348,9 +346,6 @@
       bannerTimer: 0,
       score: 0,
       scoreAcc: 0,
-      hp: RUNNER.maxHp,
-      maxHp: RUNNER.maxHp,
-      invinc: 0,
       shake: 0,
       keys: {},
       p: { x: 150, y: 200, w: 32, h: 32, vy: 0, jumps: 0, rot: 0, trail: [] },
@@ -393,12 +388,10 @@
       if (game.platformsSpawned >= TOTAL_PLATFORMS) {
         game.plats.push({
           index: TOTAL_PLATFORMS + 1,
-          x: last.x + last.w + 40,
+          x: last.x + last.w + 35,
           y: lowY,
           w: 420,
-          h: H - lowY + 40,
-          spike: false,
-          sx: 0
+          h: H - lowY + 40
         });
         return;
       }
@@ -408,7 +401,7 @@
 
       // Platform #20: Wide Victory Platform with the Goal Gate
       if (nextIdx === TOTAL_PLATFORMS) {
-        const gap = 120;
+        const gap = 100;
         const w = 440;
         const y = midY;
         const px = last.x + last.w + gap;
@@ -418,8 +411,6 @@
           y,
           w,
           h: H - y + 40,
-          spike: false,
-          sx: 0,
           isFinish: true
         });
         game.goalGate = {
@@ -438,15 +429,16 @@
 
       let newPlat;
       if (pick === 0) {
-        const gap = 150 + Math.random() * 75;
-        const w = 180 + Math.random() * 90;
+        const gap = 125 + Math.random() * 60;
+        const w = 185 + Math.random() * 90;
         const y = [highY, midY, lowY][Math.floor(Math.random() * 3)];
         const px = last.x + last.w + gap;
         newPlat = {
           index: platNum,
-          x: px, y, w, h: H - y + 40,
-          spike: Math.random() < (0.36 + game.stageIdx * 0.08),
-          sx: Math.round(w * (0.45 + Math.random() * 0.25))
+          x: px,
+          y,
+          w,
+          h: H - y + 40
         };
 
         const isMegaOrb = Math.random() < 0.35;
@@ -458,14 +450,15 @@
           used: false
         });
       } else {
-        const gap = 80 + Math.random() * 60;
-        const w = 185 + Math.random() * 105;
+        const gap = 65 + Math.random() * 50;
+        const w = 190 + Math.random() * 105;
         const px = last.x + last.w + gap;
         newPlat = {
           index: platNum,
-          x: px, y: pick, w, h: H - pick + 40,
-          spike: Math.random() < (0.42 + game.stageIdx * 0.08),
-          sx: Math.round(w * (0.42 + Math.random() * 0.28))
+          x: px,
+          y: pick,
+          w,
+          h: H - pick + 40
         };
 
         if (Math.random() < 0.42) {
@@ -482,27 +475,7 @@
       game.plats.push(newPlat);
     };
 
-    const rebuildHpPips = () => {
-      const totalPips = Math.ceil(game.maxHp / 25);
-      const activePips = Math.ceil(Math.max(0, game.hp) / 25);
-      pipsWrap.innerHTML = "";
-      for (let i = 0; i < totalPips; i++) {
-        const d = document.createElement("div");
-        const on = i < activePips;
-        Object.assign(d.style, {
-          width: "16px",
-          height: "11px",
-          borderRadius: "2px",
-          background: on ? "#ef4444" : "#290b10",
-          border: `1px solid ${on ? "#fecaca" : "#7f1d1d"}`,
-          boxShadow: on ? "0 0 6px #ef4444" : "none"
-        });
-        pipsWrap.appendChild(d);
-      }
-    };
-
     const syncHud = () => {
-      rebuildHpPips();
       const st = getStage();
       const sc = Math.floor(game.score);
       scoreEl.textContent = sc;
@@ -529,10 +502,10 @@
       const startY = H - 115;
       game.p = { x: 150, y: startY - 40, w: 32, h: 32, vy: 0, jumps: 0, rot: 0, trail: [] };
       game.plats = [
-        { index: 1, x: 0, y: startY, w: 540, h: 160, spike: false, sx: 0 },
-        { index: 2, x: 680, y: startY - 40, w: 230, h: 200, spike: true, sx: 120 }
+        { index: 1, x: 0, y: startY, w: 540, h: 160 },
+        { index: 2, x: 660, y: startY - 40, w: 240, h: 200 }
       ];
-      game.orbs.push({ x: 605, y: startY - 68, r: 17, mega: false, used: false });
+      game.orbs.push({ x: 595, y: startY - 68, r: 17, mega: false, used: false });
 
       while (game.plats[game.plats.length - 1].x < W + 450 && game.platformsSpawned < TOTAL_PLATFORMS) {
         spawnSegment();
@@ -546,9 +519,6 @@
       game.stageIdx = 0;
       game.score = 0;
       game.scoreAcc = 0;
-      game.maxHp = RUNNER.maxHp;
-      game.hp = RUNNER.maxHp;
-      game.invinc = 0;
       game.shake = 0;
       game.particles = [];
       game.rings = [];
@@ -556,22 +526,6 @@
       sfx(988, 0.06);
       setTimeout(() => sfx(1319, 0.11), 65);
       syncHud();
-    };
-
-    const hurtPlayer = (hx, hy) => {
-      if (game.invinc > 0) return;
-      game.hp -= 50;
-      game.invinc = 28;
-      game.shake = 14;
-      spawnParticles(hx, hy, "#ef4444", 22);
-      sfx(165, 0.16, "sawtooth", 0.09);
-      syncHud();
-      if (game.hp <= 0) {
-        game.mode = "DEATH";
-        game.shake = 18;
-        spawnParticles(game.p.x + 16, game.p.y + 16, RUNNER.primary, 36);
-        sfx(100, 0.24, "sawtooth", 0.1);
-      }
     };
 
     const actionJump = () => {
@@ -593,7 +547,7 @@
         if (!orb.used && Math.hypot(pcx - orb.x, pcy - orb.y) <= orb.r + 34) {
           orb.used = true;
           hitOrb = true;
-          p.vy = orb.mega ? -18.2 : -15.8;
+          p.vy = orb.mega ? -17.4 : -15.0;
           p.jumps = 1;
           game.score += Math.round((orb.mega ? 12 : 6) * RUNNER.scoreMult);
           const col = orb.mega ? "#22d3ee" : "#facc15";
@@ -675,7 +629,6 @@
 
       const st = getStage();
       const p = game.p;
-      if (game.invinc > 0) game.invinc--;
 
       const left = game.keys["a"] || game.keys["arrowleft"];
       const right = game.keys["d"] || game.keys["arrowright"];
@@ -709,13 +662,6 @@
             syncHud();
           }
         }
-        if (pl.spike) {
-          const sx = pl.x + pl.sx;
-          if (p.x + p.w - 6 > sx - 10 && p.x + 6 < sx + 10 && p.y + p.h - 4 > pl.y - 22 && p.y + 6 < pl.y) {
-            hurtPlayer(sx, pl.y - 10);
-            if (game.mode !== "PLAY") return;
-          }
-        }
       }
 
       // Check Platform #20 Goal Gate arrival -> Immediate Stage Clear or Win
@@ -733,7 +679,6 @@
 
           if (game.stageIdx < STAGES.length - 1) {
             game.stageIdx += 1;
-            game.hp = Math.min(game.maxHp, game.hp + 50);
             initStageWorld();
             syncHud();
           } else {
@@ -746,7 +691,7 @@
       }
 
       // Snap upright on landing after full 360-degree mid-air flips
-      p.rot = grounded ? Math.round(p.rot / (Math.PI * 2)) * (Math.PI * 2) : p.rot + 0.16;
+      p.rot = grounded ? Math.round(p.rot / (Math.PI * 2)) * (Math.PI * 2) : p.rot + 0.14;
       p.trail.push({ x: p.x, y: p.y, rot: p.rot });
       if (p.trail.length > 7) p.trail.shift();
 
@@ -780,7 +725,7 @@
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = st.grid;
       ctx.lineWidth = 1;
-      const gridOff = (Date.now() * 0.08) % 44;
+      const gridOff = (Date.now() * 0.06) % 44;
       for (let x = -gridOff; x < W; x += 44) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -814,20 +759,6 @@
           ctx.font = "800 11px system-ui, sans-serif";
           ctx.textAlign = "left";
           ctx.fillText(`#${pl.index}`, pl.x + 8, pl.y + 18);
-        }
-
-        if (pl.spike) {
-          const sx = pl.x + pl.sx;
-          ctx.fillStyle = "#ff3b30";
-          ctx.beginPath();
-          ctx.moveTo(sx - 12, pl.y);
-          ctx.lineTo(sx, pl.y - 24);
-          ctx.lineTo(sx + 12, pl.y);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#fecaca";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
         }
       }
 
@@ -889,13 +820,11 @@
           ctx.restore();
         });
 
-        if (game.invinc % 4 < 2) {
-          ctx.save();
-          ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
-          ctx.rotate(p.rot);
-          ctx.drawImage(avatarSprite, -24, -24, 48, 48);
-          ctx.restore();
-        }
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+        ctx.rotate(p.rot);
+        ctx.drawImage(avatarSprite, -24, -24, 48, 48);
+        ctx.restore();
       }
 
       for (const pt of game.particles) {
@@ -921,7 +850,7 @@
         if (game.mode === "DEATH") {
           ctx.fillStyle = "#ff3b30";
           ctx.font = "900 44px system-ui, sans-serif";
-          ctx.fillText("SHATTERED", W / 2, H / 2 - 30);
+          ctx.fillText("FELL IN THE PIT", W / 2, H / 2 - 30);
           ctx.fillStyle = "#fde047";
           ctx.font = "800 18px system-ui, sans-serif";
           ctx.fillText(`LEVEL ${st.num}/${STAGES.length}   |   PLATFORM ${game.highestPlatform}/${TOTAL_PLATFORMS}   |   SCORE: ${Math.floor(game.score)}`, W / 2, H / 2 + 8);
