@@ -1,42 +1,100 @@
 (() => {
   // Character presets synced to Rock Chopper's 3 miners
-const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-
   const MINER_PROFILES = {
     neil: {
       id: "neil",
-      avatar: "🧒🏽",
       label: "NEIL • ALL-ROUNDER",
       maxHp: 110,
       maxJumps: 2,
-      airSpeed: 5.6,
-      scoreMult: 1.3,
+      airSpeed: 5.8,
+      scoreMult: 1.3, // +30% score perk
       bossDmg: 7,
       primary: "#f59e0b"
     },
     xavier: {
       id: "xavier",
-      avatar: "🧑🏾‍🎤",
       label: "XAVIER • HEAVY CRUSHER",
-      maxHp: 145,
+      maxHp: 145, // Heavy armor HP
       maxJumps: 2,
-      airSpeed: 5.0,
+      airSpeed: 5.2,
       scoreMult: 1.0,
-      bossDmg: 10,
+      bossDmg: 10, // Crushes bosses faster
       primary: "#3b82f6"
     },
     carter: {
       id: "carter",
-      avatar: "👱🏻‍♂️",
       label: "CARTER • TRAILBLAZER SCOUT",
       maxHp: 95,
       maxJumps: 2,
-      airSpeed: 7.4,
+      airSpeed: 7.6, // +35% air shift speed perk
       scoreMult: 1.1,
       bossDmg: 6,
       primary: "#22c55e"
     }
   };
+
+  function createMinerPixelSprite(minerId) {
+    const c = document.createElement("canvas");
+    c.width = 48;
+    c.height = 48;
+    const g = c.getContext("2d");
+    const p = 3; // 16x16 pixel grid scaled 3x
+    const px = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(x * p, y * p, w * p, h * p);
+    };
+
+    // Dark pixel outline silhouette
+    px(4, 1, 8, 14, "#090d0a");
+    px(3, 3, 10, 10, "#090d0a");
+
+    if (minerId === "neil") {
+      // Brass Miner Helmet + Glowing Headlamp
+      px(4, 2, 8, 3, "#d97706");
+      px(5, 1, 6, 1, "#fbbf24");
+      px(10, 2, 3, 2, "#fef08a");
+      // Face & Hair
+      px(5, 5, 6, 4, "#d99b66");
+      px(4, 5, 2, 3, "#451a03");
+      px(9, 6, 1, 2, "#090d0a");
+      // Amber Tunic & Belt
+      px(4, 9, 8, 4, "#b45309");
+      px(6, 9, 4, 4, "#f59e0b");
+      px(4, 12, 8, 1, "#10b981");
+      // Boots
+      px(4, 13, 3, 2, "#292524");
+      px(9, 13, 3, 2, "#292524");
+    } else if (minerId === "xavier") {
+      // Heavy Steel Crusher Helm + Cyan Visor
+      px(4, 1, 8, 4, "#334155");
+      px(5, 2, 6, 1, "#94a3b8");
+      px(5, 5, 7, 3, "#0ea5e9");
+      px(7, 6, 4, 1, "#bae6fd");
+      // Cobalt Shoulder Pauldrons & Chestplate
+      px(3, 8, 10, 5, "#1d4ed8");
+      px(5, 9, 6, 3, "#3b82f6");
+      px(3, 8, 2, 3, "#64748b");
+      px(11, 8, 2, 3, "#64748b");
+      px(4, 12, 8, 1, "#ef4444");
+      // Armored Greaves
+      px(4, 13, 3, 2, "#1e293b");
+      px(9, 13, 3, 2, "#1e293b");
+    } else {
+      // Carter: Forest Scout Hood & Flowing Scarf
+      px(4, 1, 8, 4, "#15803d");
+      px(5, 2, 6, 2, "#22c55e");
+      px(5, 5, 6, 4, "#f1c27d");
+      px(9, 6, 1, 2, "#090d0a");
+      // Lime Trailblazer Scarf + Tunic
+      px(3, 8, 9, 2, "#a3e635");
+      px(2, 9, 2, 3, "#84cc16");
+      px(4, 10, 8, 3, "#166534");
+      // Light Runner Boots
+      px(4, 13, 3, 2, "#713f12");
+      px(9, 13, 3, 2, "#713f12");
+    }
+    return c;
+  }
 
   function detectActiveMiner() {
     const badge = document.getElementById("activeMinerBadge");
@@ -58,7 +116,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
     if (window.__scParkourRewardClaimed) return;
     window.__scParkourRewardClaimed = true;
 
-    // 1. Call script.js's internal reward hook if wired
+    // 1. Call script.js's internal reward hook
     if (typeof window.grantRockChopperParkourRewards === "function") {
       try {
         window.grantRockChopperParkourRewards();
@@ -78,7 +136,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
       entry.style.color = "#4ade80";
       entry.style.fontWeight = "800";
       entry.style.marginTop = "4px";
-      entry.textContent = "🏆 PARKOUR CLEARED! Unlocked Parkour Chikorita & Parkour Master Badge!";
+      entry.textContent = "[*] PARKOUR CLEARED! Unlocked Parkour Chikorita & Parkour Master Badge!";
       log.prepend(entry);
     }
 
@@ -96,17 +154,8 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
     if (window.__scParkourCleanup) window.__scParkourCleanup();
     window.__scParkourRewardClaimed = false;
 
-   const RUNNER = detectActiveMiner();
-
-    // Cache the miner emoji onto an offscreen canvas once so mid-air rotation runs at 60 FPS
-    const avatarSprite = document.createElement("canvas");
-    avatarSprite.width = 64;
-    avatarSprite.height = 64;
-    const avCtx = avatarSprite.getContext("2d");
-    avCtx.font = EMOJI_FONT(44);
-    avCtx.textAlign = "center";
-    avCtx.textBaseline = "middle";
-    avCtx.fillText(RUNNER.avatar, 32, 34);
+    const RUNNER = detectActiveMiner();
+    const avatarSprite = createMinerPixelSprite(RUNNER.id);
 
     // --- Procedural Web Audio Chiptune Synthesizer ---
     let audioCtx = null;
@@ -131,7 +180,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
       } catch (_) {}
     };
 
-    // --- 3 Multi-Stage Progression Biomes ---
+    // --- 3 Multi-Stage Progression Biomes (Boosted Speed) ---
     const STAGES = [
       {
         num: 1,
@@ -142,12 +191,12 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         platTop: "#ef4444",
         platStroke: "#7f1d1d",
         accent: "#ef4444",
-        baseSpeed: 7.5,
+        baseSpeed: 8.8,
         parkourGoal: 100,
         bossHp: 180,
         bossReward: 150,
-        boltSpeed: 8.0,
-        boltCd: 44
+        boltSpeed: 8.8,
+        boltCd: 40
       },
       {
         num: 2,
@@ -158,12 +207,12 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         platTop: "#f97316",
         platStroke: "#9a3412",
         accent: "#f97316",
-        baseSpeed: 8.4,
+        baseSpeed: 9.8,
         parkourGoal: 370,
         bossHp: 260,
         bossReward: 220,
-        boltSpeed: 9.2,
-        boltCd: 36
+        boltSpeed: 10.0,
+        boltCd: 33
       },
       {
         num: 3,
@@ -174,12 +223,12 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         platTop: "#a855f7",
         platStroke: "#6b21a8",
         accent: "#c084fc",
-        baseSpeed: 9.3,
+        baseSpeed: 10.8,
         parkourGoal: 740,
         bossHp: 360,
         bossReward: 300,
-        boltSpeed: 10.5,
-        boltCd: 29
+        boltSpeed: 11.2,
+        boltCd: 27
       }
     ];
 
@@ -232,7 +281,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
 
       <!-- BOTTOM CONTROLS BAR -->
       <div style="flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 20px;background:#120408;border-top:1px solid #3f0d12;font-size:12px;color:#cbd5e1;z-index:20;">
-        <span><b>Jump / Orb Boost / Shoot:</b> W / ↑ / Space / Click &nbsp;•&nbsp; <b>Air Shift:</b> A / D or ← / → &nbsp;•&nbsp; <b>Puzzle:</b> A+D (or E)</span>
+        <span><b>Jump / Orb Boost / Shoot:</b> W / UP / Space / Click &nbsp;•&nbsp; <b>Air Shift:</b> A / D or LEFT / RIGHT &nbsp;•&nbsp; <b>Puzzle:</b> A+D (or E)</span>
         <span style="color:#fde047;">Clear Stage 3 to unlock <b>Chikorita</b> &amp; <b>Parkour Master</b> badge • ESC to exit</span>
       </div>
     `;
@@ -241,6 +290,8 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
 
     const canvas = overlay.querySelector("#scp-canvas");
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
     const pipsWrap = overlay.querySelector("#scp-pips");
     const stageEl = overlay.querySelector("#scp-stage");
     const spdEl = overlay.querySelector("#scp-spd");
@@ -259,15 +310,18 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
       if (rect.width > 0 && rect.height > 0) {
         W = canvas.width = Math.floor(rect.width);
         H = canvas.height = Math.floor(rect.height);
+        ctx.imageSmoothingEnabled = false;
       }
     };
     resizeCanvas();
     const resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas);
 
-   const GRAVITY = 1.04;
+    // Snappy Jump Physics matched to boosted scroll speeds
+    const GRAVITY = 1.04;
     const JUMP_VEL = -15.4;
     const MAX_FALL = 21.0;
+
     let hiScore = Number(localStorage.getItem("scp_full_hi") || 0);
     hiEl.textContent = hiScore;
 
@@ -319,64 +373,6 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
       }
     };
 
-    // Renders Neil, Xavier, or Carter as the pixel miner cube
-    const drawMinerCube = (targetCtx, size, profile) => {
-      const half = size / 2;
-      // Base outfit / armor body
-      targetCtx.fillStyle = profile.primary;
-      targetCtx.fillRect(-half, -half, size, size);
-
-      // Lower tunic/armor trim
-      targetCtx.fillStyle = profile.trim;
-      targetCtx.fillRect(-half, half - 9, size, 9);
-
-      if (profile.id === "neil") {
-        // Miner helmet & glowing headlamp
-        targetCtx.fillStyle = "#fbbf24";
-        targetCtx.fillRect(-half, -half, size, 10);
-        targetCtx.fillStyle = "#fef08a";
-        targetCtx.fillRect(half - 8, -half + 2, 6, 6);
-        // Face & hair
-        targetCtx.fillStyle = profile.skin;
-        targetCtx.fillRect(-half + 4, -half + 10, size - 6, 13);
-        targetCtx.fillStyle = profile.hair;
-        targetCtx.fillRect(-half + 2, -half + 10, 6, 7);
-        // Eyes
-        targetCtx.fillStyle = "#0f172a";
-        targetCtx.fillRect(3, -half + 13, 4, 5);
-      } else if (profile.id === "xavier") {
-        // Heavy steel crusher helm & glowing visor
-        targetCtx.fillStyle = "#1e293b";
-        targetCtx.fillRect(-half, -half, size, 12);
-        targetCtx.fillStyle = profile.skin;
-        targetCtx.fillRect(-half + 4, -half + 12, size - 6, 11);
-        // Heavy visor slit
-        targetCtx.fillStyle = profile.visor;
-        targetCtx.fillRect(-1, -half + 13, 13, 5);
-        // Shoulder guard plate
-        targetCtx.fillStyle = "#94a3b8";
-        targetCtx.fillRect(-half, half - 11, 10, 6);
-      } else {
-        // Carter: Trailblazer cap/bandana & runner eyes
-        targetCtx.fillStyle = "#15803d";
-        targetCtx.fillRect(-half, -half, size, 9);
-        // Forward cap brim
-        targetCtx.fillStyle = "#4ade80";
-        targetCtx.fillRect(0, -half + 6, half + 3, 4);
-        // Face
-        targetCtx.fillStyle = profile.skin;
-        targetCtx.fillRect(-half + 4, -half + 10, size - 6, 13);
-        // Scout eyes
-        targetCtx.fillStyle = "#0f172a";
-        targetCtx.fillRect(3, -half + 13, 4, 5);
-      }
-
-      // Crisp pixel outline
-      targetCtx.strokeStyle = "#ffffff";
-      targetCtx.lineWidth = 2;
-      targetCtx.strokeRect(-half, -half, size, size);
-    };
-
     const spawnSegment = () => {
       const last = game.plats[game.plats.length - 1];
       const safe = game.phase !== "PARKOUR";
@@ -388,8 +384,8 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
 
       let newPlat;
       if (pick === 0) {
-        const gap = 145 + Math.random() * 75;
-        const w = 165 + Math.random() * 90;
+        const gap = 155 + Math.random() * 80;
+        const w = 175 + Math.random() * 95;
         const y = [highY, midY, lowY][Math.floor(Math.random() * 3)];
         const px = last.x + last.w + gap;
         newPlat = {
@@ -407,8 +403,8 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
           used: false
         });
       } else {
-        const gap = safe ? 30 : 75 + Math.random() * 60;
-        const w = safe ? 290 : 165 + Math.random() * 105;
+        const gap = safe ? 30 : 80 + Math.random() * 65;
+        const w = safe ? 310 : 175 + Math.random() * 110;
         const px = last.x + last.w + gap;
         newPlat = {
           x: px, y: pick, w, h: H - pick + 40,
@@ -508,12 +504,12 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         const startY = H - 115;
         game.p = { x: 150, y: startY - 40, w: 32, h: 32, vy: 0, jumps: 0, rot: 0, trail: [] };
         game.plats = [
-          { x: 0, y: startY, w: 560, h: 160, spike: false, sx: 0 },
-          { x: 695, y: startY - 40, w: 220, h: 200, spike: true, sx: 115 }
+          { x: 0, y: startY, w: 580, h: 160, spike: false, sx: 0 },
+          { x: 720, y: startY - 40, w: 230, h: 200, spike: true, sx: 120 }
         ];
-        game.orbs.push({ x: 625, y: startY - 68, r: 17, mega: false, used: false });
+        game.orbs.push({ x: 645, y: startY - 68, r: 17, mega: false, used: false });
         game.portals.push({
-          x: 430, y: startY - 92, w: 26, h: 92,
+          x: 440, y: startY - 92, w: 26, h: 92,
           ...PORTAL_TYPES[1], triggered: false
         });
         while (game.plats[game.plats.length - 1].x < W + 450) spawnSegment();
@@ -586,7 +582,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         if (!orb.used && Math.hypot(pcx - orb.x, pcy - orb.y) <= orb.r + 34) {
           orb.used = true;
           hitOrb = true;
-          p.vy = orb.mega ? -17.6 : -15.2;
+          p.vy = orb.mega ? -18.2 : -15.8;
           p.jumps = 1;
           game.score += Math.round((orb.mega ? 12 : 6) * RUNNER.scoreMult);
           const col = orb.mega ? "#22d3ee" : "#facc15";
@@ -609,7 +605,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         game.shots.push({
           x: p.x + p.w,
           y: pcy,
-          vx: 16,
+          vx: 17,
           vy: (game.boss.y - pcy) * 0.025
         });
         sfx(520, 0.035, "sawtooth");
@@ -749,9 +745,10 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         }
       }
 
-      p.rot = grounded ? Math.round(p.rot / (Math.PI * 2)) * (Math.PI * 2) : p.rot + 0.14 * game.speedMult;;
+      // Snap upright on landing after full 360-degree mid-air flips
+      p.rot = grounded ? Math.round(p.rot / (Math.PI * 2)) * (Math.PI * 2) : p.rot + 0.16 * game.speedMult;
       p.trail.push({ x: p.x, y: p.y, rot: p.rot });
-      if (p.trail.length > (game.speedMult > 1.2 ? 12 : 8)) p.trail.shift();
+      if (p.trail.length > (game.speedMult > 1.2 ? 10 : 7)) p.trail.shift();
 
       if (p.y > H + 10) {
         game.mode = "DEATH";
@@ -1019,14 +1016,14 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
         }
       }
 
- if (game.mode !== "DEATH") {
+      if (game.mode !== "DEATH") {
         const p = game.p;
         p.trail.forEach((t, idx) => {
           ctx.save();
           ctx.translate(t.x + p.w / 2, t.y + p.h / 2);
           ctx.rotate(t.rot);
           ctx.globalAlpha = (idx + 1) * 0.04;
-          ctx.drawImage(avatarSprite, -21, -21, 42, 42);
+          ctx.drawImage(avatarSprite, -22, -22, 44, 44);
           ctx.restore();
         });
 
@@ -1034,7 +1031,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
           ctx.save();
           ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
           ctx.rotate(p.rot);
-          ctx.drawImage(avatarSprite, -22, -22, 44, 44);
+          ctx.drawImage(avatarSprite, -24, -24, 48, 48);
           ctx.restore();
         }
       }
@@ -1055,7 +1052,7 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
       }
 
       if (game.mode === "DEATH" || game.mode === "WIN") {
-        ctx.fillStyle = "rgba(9, 2, 4, 0.80)";
+        ctx.fillStyle = "rgba(9, 2, 4, 0.82)";
         ctx.fillRect(0, 0, W, H);
         ctx.textAlign = "center";
 
@@ -1076,11 +1073,11 @@ const EMOJI_FONT = (px) => `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto
 
           ctx.fillStyle = "#86efac";
           ctx.font = "900 20px system-ui, sans-serif";
-          ctx.fillText("🌿 REWARD UNLOCKED: PARKOUR CHIKORITA PET", W / 2, H / 2 - 16);
+          ctx.fillText("[+] REWARD UNLOCKED: PARKOUR CHIKORITA PET", W / 2, H / 2 - 16);
 
           ctx.fillStyle = "#fde047";
           ctx.font = "900 18px system-ui, sans-serif";
-          ctx.fillText("🏅 BADGE EARNED: PARKOUR MASTER", W / 2, H / 2 + 16);
+          ctx.fillText("[*] BADGE EARNED: PARKOUR MASTER", W / 2, H / 2 + 16);
 
           ctx.fillStyle = "#cbd5e1";
           ctx.font = "700 14px system-ui, sans-serif";
