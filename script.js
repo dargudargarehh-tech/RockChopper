@@ -792,7 +792,6 @@
       return;
     }
 
-    // Deterministic daily selection of 4 distinct challenges for today's UTC date
     const daySeed = Math.floor(Date.now() / 86400000);
     const pool = [...DAILY_CHALLENGE_POOL];
     const chosen = [];
@@ -2046,7 +2045,6 @@
     game.querySelector("#btnEggCount").textContent = state.eggs;
     game.querySelector("#sideEggCount").textContent = state.eggs;
 
-    // Parkour UI controls toggle
     const pkBuilt = (state.addons.parkour || 0) > 0;
     const pkBtn = game.querySelector("#toggleParkourBtn");
     const summonBtn = game.querySelector("#summonBossBtn");
@@ -2091,7 +2089,6 @@
       if (touchLabel) touchLabel.textContent = "CHOP";
     }
 
-    // Account PARKOUR MASTER badge showcase
     const showcase = game.querySelector("#accountBadgeShowcase");
     if (showcase) {
       showcase.style.display = currentUser && state.parkourMaster ? "block" : "none";
@@ -2939,10 +2936,24 @@
     }
   }
 
+  // --- 60 FPS Fixed-Timestep Loop (Prevents 120Hz Mac ProMotion Speedup) ---
   let animId;
-  function loop() {
+  const TARGET_FPS = 60;
+  const STEP_MS = 1000 / TARGET_FPS;
+  let lastTime = performance.now();
+  let accumulator = 0;
+
+  function loop(now) {
     if (!document.getElementById("rock-chopper-game")) return;
-    update();
+    const frameDelta = Math.min(100, now - lastTime);
+    lastTime = now;
+    accumulator += frameDelta;
+
+    while (accumulator >= STEP_MS) {
+      update();
+      accumulator -= STEP_MS;
+    }
+
     render();
     animId = requestAnimationFrame(loop);
   }
@@ -3485,5 +3496,8 @@
     addLog(`Loaded saved game (Zone ${state.floor}, LV.${state.level}, ${state.gold}G).`);
   }
 
-  loop();
+  animId = requestAnimationFrame((now) => {
+    lastTime = now;
+    loop(now);
+  });
 })();
