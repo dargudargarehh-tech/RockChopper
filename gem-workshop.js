@@ -76,7 +76,7 @@
     }
   }
 
-  // --- FIREBASE REALTIME DATABASE CLOUD SYNC ---
+  // --- FIREBASE REALTIME DATABASE CLOUD SYNC (leaderboard/{uid} & saves/{uid}/gemWorkshop) ---
   function getFirebaseUserAndDb() {
     if (typeof window.firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
       return null;
@@ -99,28 +99,33 @@
     const fallbackName = rawEmail.includes("@") ? rawEmail.split("@")[0] : "Miner";
     const minerBadge = document.getElementById("activeMinerBadge")?.textContent || `[${fallbackName.toUpperCase()}]`;
 
-    const payload = {
+    const gemWorkshopSave = {
+      blueprintOwned: gwState.blueprintOwned,
+      workshopLevel: gwState.workshopLevel,
+      nailLevel: gwState.nailLevel,
+      chiseledGems: gwState.chiseledGems,
+      totalChiseled: gwState.totalChiseled,
+      totalGemRarity: gwState.totalGemRarity,
+      bestGemTierIdx: gwState.bestGemTierIdx,
+      updatedAt: Date.now()
+    };
+
+    const leaderboardUpdate = {
       username: fallbackName,
       minerTag: minerBadge,
       totalGemRarity: gwState.totalGemRarity,
       totalChiseled: gwState.totalChiseled,
       bestGemTierIdx: gwState.bestGemTierIdx,
       nailLevel: gwState.nailLevel,
-      workshopLevel: gwState.workshopLevel,
-      gemWorkshop: {
-        blueprintOwned: gwState.blueprintOwned,
-        workshopLevel: gwState.workshopLevel,
-        nailLevel: gwState.nailLevel,
-        chiseledGems: gwState.chiseledGems,
-        totalChiseled: gwState.totalChiseled,
-        totalGemRarity: gwState.totalGemRarity,
-        bestGemTierIdx: gwState.bestGemTierIdx,
-        updatedAt: Date.now()
-      }
+      workshopLevel: gwState.workshopLevel
     };
 
-    fb.db.ref(`players/${uid}`).update(payload).catch((err) => {
-      console.warn("Firebase Gem Workshop sync skipped:", err.message);
+    fb.db.ref(`leaderboard/${uid}`).update(leaderboardUpdate).catch((err) => {
+      console.warn("Firebase Gem Workshop leaderboard sync skipped:", err.message);
+    });
+
+    fb.db.ref(`saves/${uid}/gemWorkshop`).set(gemWorkshopSave).catch((err) => {
+      console.warn("Firebase Gem Workshop save sync skipped:", err.message);
     });
   }
 
@@ -128,7 +133,7 @@
     const fb = getFirebaseUserAndDb();
     if (!fb || !user) return;
 
-    fb.db.ref(`players/${user.uid}/gemWorkshop`).once("value").then((snap) => {
+    fb.db.ref(`saves/${user.uid}/gemWorkshop`).once("value").then((snap) => {
       const remote = snap.val();
       if (!remote) {
         // First time syncing local gem progress to this Firebase account
@@ -148,6 +153,7 @@
           gwState.chiseledGems = Object.assign({}, gwState.chiseledGems, remote.chiseledGems);
         }
         saveGwState(false);
+        syncGemWorkshopToFirebase();
         renderAllGemWorkshopUI();
       } else {
         syncGemWorkshopToFirebase();
@@ -534,7 +540,7 @@
     }
   }
 
-  // --- LIVE FIREBASE LEADERBOARD RENDERER FOR TOTAL GEM RARITY ---
+  // --- LIVE FIREBASE LEADERBOARD RENDERER FOR TOTAL GEM RARITY (leaderboard/{uid}) ---
   function renderGemRarityLeaderboard() {
     const head = document.getElementById("leaderboardHead");
     const body = document.getElementById("leaderboardBody");
@@ -592,7 +598,7 @@
 
     body.innerHTML = `<tr><td colspan="6" style="padding:12px; color:#9ca3af;">Loading Firebase Gem Rarity rankings...</td></tr>`;
 
-    fb.db.ref("players").orderByChild("totalGemRarity").limitToLast(25).once("value")
+    fb.db.ref("leaderboard").orderByChild("totalGemRarity").limitToLast(25).once("value")
       .then((snap) => {
         const list = [];
         let foundCurrentUser = false;
@@ -600,22 +606,21 @@
         snap.forEach((child) => {
           const uid = child.key;
           const val = child.val() || {};
-          const gw = val.gemWorkshop || {};
           const isYou = currentUid && uid === currentUid;
           if (isYou) foundCurrentUser = true;
 
           const rarity = isYou
-            ? Math.max(gwState.totalGemRarity, val.totalGemRarity ?? gw.totalGemRarity ?? 0)
-            : (val.totalGemRarity ?? gw.totalGemRarity ?? 0);
+            ? Math.max(gwState.totalGemRarity, val.totalGemRarity ?? 0)
+            : (val.totalGemRarity ?? 0);
           const count = isYou
-            ? Math.max(gwState.totalChiseled, val.totalChiseled ?? gw.totalChiseled ?? 0)
-            : (val.totalChiseled ?? gw.totalChiseled ?? 0);
+            ? Math.max(gwState.totalChiseled, val.totalChiseled ?? 0)
+            : (val.totalChiseled ?? 0);
           const nailLv = isYou
-            ? Math.max(gwState.nailLevel, val.nailLevel ?? gw.nailLevel ?? 1)
-            : (val.nailLevel ?? gw.nailLevel ?? 1);
+            ? Math.max(gwState.nailLevel, val.nailLevel ?? 1)
+            : (val.nailLevel ?? 1);
           const bestIdx = isYou
-            ? Math.max(gwState.bestGemTierIdx, val.bestGemTierIdx ?? gw.bestGemTierIdx ?? -1)
-            : (val.bestGemTierIdx ?? gw.bestGemTierIdx ?? -1);
+            ? Math.max(gwState.bestGemTierIdx, val.bestGemTierIdx ?? -1)
+            : (val.bestGemTierIdx ?? -1);
 
           const tierObj = bestIdx >= 0 && CHISELED_GEM_TIERS[bestIdx] ? CHISELED_GEM_TIERS[bestIdx] : null;
           const displayTag = val.minerTag || (val.username ? `[${val.username.toUpperCase()}]` : "[MINER]");
@@ -678,7 +683,6 @@
     const gemLbBtn = document.querySelector('#leaderboardTab .lb-subtab[data-lbmode="gems"]');
     if (gemLbBtn) {
       gemLbBtn.addEventListener("click", () => {
-        // Highlight active subtab button styling
         document.querySelectorAll("#leaderboardTab .lb-subtab").forEach((b) => b.classList.add("secondary"));
         gemLbBtn.classList.remove("secondary");
         renderGemRarityLeaderboard();
