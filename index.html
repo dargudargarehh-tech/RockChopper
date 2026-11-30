@@ -546,7 +546,7 @@
               <div class="npc-header">
                 <div style="flex:1;">
                   <div style="font-size:20px; font-weight:900; color:#4ade80;">SMASHCENTER MULTIPLAYER ROOMS</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">CREATE OR JOIN LIVE QUARRY ROOMS WITH YOUR MINER ACCOUNT</div>
+                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">CREATE OR JOIN LIVE QUARRY ROOMS WITH YOUR SMASHCENTER PILLAR ACCOUNT</div>
                   <div class="npc-speech" id="mpStatusMsg">Log in on the Leaderboard tab first to create or join a Multiplayer Room!</div>
 
                   <div id="mpLobbyControls" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -554,6 +554,7 @@
                     <input id="mpRoomCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px; text-transform:uppercase; width:120px;" />
                     <button class="mini-btn secondary" id="mpJoinRoomBtn">JOIN ROOM</button>
                     <button class="mini-btn secondary" id="mpLeaveRoomBtn" style="display:none; background:#991b1b; border-color:#f87171;">LEAVE ROOM</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -566,7 +567,10 @@
                   </div>
                   <button class="mini-btn secondary" id="mpCopyCodeBtn">COPY CODE</button>
                 </div>
-
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="mini-btn secondary" id="mpCopyCodeBtn">COPY CODE</button>
+                    <button class="mini-btn secondary" id="mpDeleteRoomBtn" style="display:none; background:#991b1b; border-color:#f87171; color:#ffffff;">DELETE ROOM</button>
+                  </div>
                 <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
                   <thead>
                     <tr style="border-bottom:2px solid #3f5747; color:#38bdf8;">
