@@ -64,7 +64,6 @@
       width: 100%;
     }
 
-    /* Explicit pixel height so script.js always has a valid drawing buffer */
     #mineCanvas {
       display: block;
       width: 100%;
@@ -219,11 +218,11 @@
 
         <div class="toolbar-tabs">
           <button class="tab-btn active" data-tab="quarryTab">Quarry</button>
-          <button class="tab-btn" data-tab="dailyTab">Daily</button>
+          <button class="tab-btn" data-tab="dailyTab">Daily<span id="tabDailyCount" style="display:none;">0</span></button>
           <button class="tab-btn" data-tab="hudsonTab">Hudson's Shop</button>
-          <button class="tab-btn" data-tab="addonsTab">Add-Ons</button>
+          <button class="tab-btn" data-tab="addonsTab">Add-Ons<span id="tabAddonCount" style="display:none;">0</span></button>
           <button class="tab-btn" id="gemWorkshopTabBtn" data-tab="gemWorkshopTab" style="display:none;">Gem Workshop</button>
-          <button class="tab-btn" data-tab="petsTab">Pets</button>
+          <button class="tab-btn" data-tab="petsTab">Pets<span id="tabEggCount" style="display:none;">0</span></button>
           <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
           <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
           <button class="tab-btn" data-tab="multiplayerTab">Multiplayer</button>
@@ -424,7 +423,7 @@
                     Equipped Companion: <b style="color:#4ade80;" id="equippedPetName">None</b>
                   </div>
                   <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="mini-btn" id="hatchEggBtn">HATCH QUARRY EGG</button>
+                    <button class="mini-btn" id="hatchEggBtn">HATCH QUARRY EGG<span id="btnEggCount" style="display:none;">0</span></button>
                     <button class="mini-btn secondary" id="unequipPetBtn">UNEQUIP PET</button>
                   </div>
                 </div>
@@ -601,7 +600,7 @@
         </div>
         <div style="display:flex; gap:6px;">
           <button class="mini-btn" id="sellOresBtn" style="flex:1;">Sell (<span id="sideSellPreview">0</span>G)</button>
-          <button class="mini-btn secondary" id="sideHatchBtn" style="flex:1;">Hatch</button>
+          <button class="mini-btn secondary" id="sideHatchBtn" style="flex:1;">Hatch<span id="sideEggCount" style="display:none;">0</span></button>
         </div>
 
         <div style="font-weight:900; color:#f87171; font-size:12px; margin-top:2px;">RARE BOSS RELICS (<span id="relicCount">0</span>/4)</div>
@@ -641,22 +640,23 @@
     </div>
   </div>
 
-  <!-- Safety fallback elements in case cloud save sync references legacy HUD IDs -->
-  <div id="legacy-hud-fallback" style="display:none;" aria-hidden="true">
-    <span id="userDisplay"></span>
-    <span id="playerName"></span>
-    <span id="pickName"></span>
-    <span id="curPick"></span>
-    <span id="nextPick"></span>
-    <span id="armorLevel"></span>
-    <span id="bootsLevel"></span>
-    <span id="parkourStatus"></span>
-    <span id="parkourBest"></span>
-    <span id="dailyStreak"></span>
-    <span id="bossKills"></span>
-    <span id="totalRocks"></span>
-  </div>
-
+  <script>
+    (function () {
+      const origGetById = document.getElementById.bind(document);
+      const fallbackCache = Object.create(null);
+      document.getElementById = function (id) {
+        const el = origGetById(id);
+        if (el) return el;
+        if (!fallbackCache[id]) {
+          const dummy = document.createElement("span");
+          dummy.id = id;
+          dummy.style.display = "none";
+          fallbackCache[id] = dummy;
+        }
+        return fallbackCache[id];
+      };
+    })();
+  </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
