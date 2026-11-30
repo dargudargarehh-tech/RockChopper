@@ -307,8 +307,9 @@
   // --- DIRECTLY REPLACE PICKAXE IN HAND WITH RUSTY NAIL ON CANVAS ---
   // Intercepts rotated tool rendering in script.js (ctx.rotate is used specifically for swinging/holding the pickaxe)
   // Suppresses the pickaxe head & shaft rects and draws the Rusty Nail in the exact same hand transform!
-  function installHandToolReplacer() {
+    function installHandToolReplacer() {
     window.equippedQuarryTool = gwState.activeTool;
+  }
 
     const mineCanvas = document.getElementById("mineCanvas");
     if (!mineCanvas) return;
