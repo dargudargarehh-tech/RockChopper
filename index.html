@@ -107,7 +107,7 @@
   <div id="rock-chopper-game">
     <!-- TITLE SCREEN -->
     <div id="titleScreen">
-      <img id="titleBgImg" src="https://i.postimg.cc/c4P8hzbZ/Rock-Chopper-Crystal-Mine-Adventure.png" alt="Rock Chopper Crystal Mine Adventure" />
+      <img id="titleBgImg" src="https://i.postimg.cc/c4P8hzbZ/Rock-Chopper-Crystal-Mine-Adventure.png" alt="Rock Chopper: Crystal Mining Adventure" />
       <div class="title-vignette"></div>
 
       <div class="char-grid">
@@ -131,7 +131,7 @@
 
         <div class="char-card" data-char="carter">
           <div class="char-name">Carter</div>
-          <div class="char-role">Trailblazer Scout</div>
+          <div class="char-role">Lucky Hunter</div>
           <div class="char-stats">
             95 HP &nbsp;|&nbsp; 6 ATK &nbsp;|&nbsp; Fast Speed<br>
             <b>Perk:</b> +35% Move Speed across the quarry &amp; parkour course
@@ -155,6 +155,8 @@
           <button class="tab-btn" data-tab="dailyTab">Daily (<span id="tabDailyCount">0</span>/4)</button>
           <button class="tab-btn" data-tab="hudsonTab">Hudson's Shop</button>
           <button class="tab-btn" data-tab="addonsTab">Add-Ons (<span id="tabAddonCount">0</span>)</button>
+          <button class="tab-btn" data-tab="addonsTab">Add-Ons (<span id="tabAddonCount">0</span>)</button>
+          <button class="tab-btn" id="gemWorkshopTabBtn" data-tab="gemWorkshopTab" style="display:none;">Gem Workshop</button>
           <button class="tab-btn" data-tab="petsTab">Pets (<span id="tabEggCount">0</span>)</button>
           <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
           <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
@@ -202,14 +204,13 @@
           <div class="controls-bar">
             <span id="controlsHintText">Move: <b>WASD / Arrows / D-Pad</b> • Chop/Chisel: <b>Space / Click / Q (Switch)</b></span>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span id="activeToolHud" style="display:none; background:#0c120e; border:2px solid #f59e0b; color:#fde68a; padding:4px 8px; font-size:11px; font-weight:900;">TOOL: PICKAXE</span>
-              <button class="mini-btn secondary" id="switchToolBtn" style="display:none; border-color:#38bdf8; color:#38bdf8;">Switch to Nail [Q]</button>
+              <span id="activeToolHud" style="display:none; background:#0c120e; border:2px solid #f59e0b; color:#fde68a; padding:4px 8px; font-size:11px; font-weight:900; align-items:center; gap:6px;">TOOL: PICKAXE</span>
+              <button class="mini-btn secondary" id="switchToolBtn" style="display:none; border-color:#38bdf8; color:#38bdf8; align-items:center; gap:6px;">Switch Tool [Q]</button>
               <button class="mini-btn" id="toggleParkourBtn" style="display:none; background:#15803d; border-color:#4ade80;">Enter Parkour</button>
               <button class="mini-btn secondary" id="summonBossBtn" style="background:#7f1d1d; border-color:#f87171;">Summon Boss (15 STN)</button>
               <button class="mini-btn" id="newFloorBtn">New Quarry</button>
             </div>
           </div>
-        </div>
 
         <!-- TAB 2: DAILY CHALLENGES -->
         <div id="dailyTab" class="tab-panel">
@@ -317,6 +318,26 @@
               </div>
 
               <div class="shop-grid" id="addonsWorkshopGrid"></div>
+            </div>
+          </div>
+        </div>
+          <!-- TAB 4B: GEM WORKSHOP & RUSTY NAIL BENCH -->
+        <div id="gemWorkshopTab" class="tab-panel">
+          <div class="npc-screen">
+            <div class="npc-card-wrap">
+              <div class="npc-header">
+                <div style="flex:1;">
+                  <div style="font-size:20px; font-weight:900; color:#38bdf8;">GEM WORKSHOP &amp; CHISEL BENCH</div>
+                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">CHISEL RAW GEMS WITH YOUR RUSTY NAIL &amp; GRADE ALL 7 RARITY TIERS</div>
+                  <div class="npc-speech" id="gwTabSpeech">
+                    Equipped Chisel: <b style="color:#fde68a;" id="gwTabNailLabel">Rusty Nail LV. 1</b> &nbsp;|&nbsp;
+                    Raw Gems in Satchel: <b style="color:#38bdf8;" id="gwTabRawGems">0</b> &nbsp;|&nbsp;
+                    Total Gem Rarity: <b style="color:#fbbf24;" id="gwTabTotalRarity">0</b>
+                  </div>
+                </div>
+              </div>
+
+              <div class="shop-grid" id="gemWorkshopMainGrid"></div>
             </div>
           </div>
         </div>
@@ -511,6 +532,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="script.js?v=8"></script>
   <script src="parkour.js?v=6"></script>
-  <script src="gem-workshop.js?v=3"></script>
+  <script src="gem-workshop.js?v=4"></script>
 </body>
 </html>
