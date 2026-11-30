@@ -107,7 +107,7 @@
   <div id="rock-chopper-game">
     <!-- TITLE SCREEN -->
     <div id="titleScreen">
-      <img id="titleBgImg" src="https://i.postimg.cc/c4P8hzbZ/Rock-Chopper-Crystal-Mine-Adventure.png" alt="Rock Chopper: Crystal Mining Adventure" />
+      <img id="titleBgImg" src="https://i.postimg.cc/c4P8hzbZ/Rock-Chopper-Crystal-Mine-Adventure.png" alt="Rock Chopper Crystal Mine Adventure" />
       <div class="title-vignette"></div>
 
       <div class="char-grid">
@@ -131,7 +131,7 @@
 
         <div class="char-card" data-char="carter">
           <div class="char-name">Carter</div>
-          <div class="char-role">Lucky Hunter</div>
+          <div class="char-role">Trailblazer Scout</div>
           <div class="char-stats">
             95 HP &nbsp;|&nbsp; 6 ATK &nbsp;|&nbsp; Fast Speed<br>
             <b>Perk:</b> +35% Move Speed across the quarry &amp; parkour course
@@ -154,7 +154,6 @@
           <button class="tab-btn active" data-tab="quarryTab">Quarry</button>
           <button class="tab-btn" data-tab="dailyTab">Daily (<span id="tabDailyCount">0</span>/4)</button>
           <button class="tab-btn" data-tab="hudsonTab">Hudson's Shop</button>
-          <button class="tab-btn" data-tab="addonsTab">Add-Ons (<span id="tabAddonCount">0</span>)</button>
           <button class="tab-btn" data-tab="addonsTab">Add-Ons (<span id="tabAddonCount">0</span>)</button>
           <button class="tab-btn" id="gemWorkshopTabBtn" data-tab="gemWorkshopTab" style="display:none;">Gem Workshop</button>
           <button class="tab-btn" data-tab="petsTab">Pets (<span id="tabEggCount">0</span>)</button>
@@ -211,6 +210,7 @@
               <button class="mini-btn" id="newFloorBtn">New Quarry</button>
             </div>
           </div>
+        </div>
 
         <!-- TAB 2: DAILY CHALLENGES -->
         <div id="dailyTab" class="tab-panel">
@@ -321,7 +321,8 @@
             </div>
           </div>
         </div>
-          <!-- TAB 4B: GEM WORKSHOP & RUSTY NAIL BENCH -->
+
+        <!-- TAB 4B: GEM WORKSHOP & RUSTY NAIL BENCH -->
         <div id="gemWorkshopTab" class="tab-panel">
           <div class="npc-screen">
             <div class="npc-card-wrap">
@@ -532,6 +533,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="script.js?v=8"></script>
   <script src="parkour.js?v=6"></script>
-  <script src="gem-workshop.js?v=4"></script>
+  <script src="gem-workshop.js?v=5"></script>
 </body>
 </html>
