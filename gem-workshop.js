@@ -1,13 +1,13 @@
 (() => {
-  // 7 Chiseled Gem Rarity Tiers
+  // 7 Chiseled Gem Rarity Tiers (with Rarity Points for Leaderboard ranking)
   const CHISELED_GEM_TIERS = [
-    { id: "cracked",   name: "Cracked",   color: "#9ca3af", value: 14,  weight: 34 },
-    { id: "cloudy",    name: "Cloudy",    color: "#4ade80", value: 28,  weight: 26 },
-    { id: "polished",  name: "Polished",  color: "#38bdf8", value: 55,  weight: 18 },
-    { id: "radiant",   name: "Radiant",   color: "#c084fc", value: 110, weight: 11 },
-    { id: "flawless",  name: "Flawless",  color: "#fbbf24", value: 225, weight: 6  },
-    { id: "prismatic", name: "Prismatic", color: "#22d3ee", value: 460, weight: 3.5},
-    { id: "sovereign", name: "Sovereign", color: "#f43f5e", value: 950, weight: 1.5}
+    { id: "cracked",   name: "Cracked",   color: "#9ca3af", value: 14,  weight: 34,  rarityPoints: 1  },
+    { id: "cloudy",    name: "Cloudy",    color: "#4ade80", value: 28,  weight: 26,  rarityPoints: 2  },
+    { id: "polished",  name: "Polished",  color: "#38bdf8", value: 55,  weight: 18,  rarityPoints: 4  },
+    { id: "radiant",   name: "Radiant",   color: "#c084fc", value: 110, weight: 11,  rarityPoints: 8  },
+    { id: "flawless",  name: "Flawless",  color: "#fbbf24", value: 225, weight: 6,   rarityPoints: 15 },
+    { id: "prismatic", name: "Prismatic", color: "#22d3ee", value: 460, weight: 3.5, rarityPoints: 30 },
+    { id: "sovereign", name: "Sovereign", color: "#f43f5e", value: 950, weight: 1.5, rarityPoints: 60 }
   ];
 
   const MAX_NAIL_LEVEL = 10;
@@ -36,6 +36,7 @@
       sovereign: 0
     },
     totalChiseled: 0,
+    totalGemRarity: 0,
     bestGemTierIdx: -1
   };
 
@@ -58,6 +59,7 @@
         const parsed = JSON.parse(raw);
         Object.assign(gwState, parsed);
         if (!gwState.nailLevel || gwState.nailLevel < 1) gwState.nailLevel = 1;
+        if (typeof gwState.totalGemRarity !== "number") gwState.totalGemRarity = 0;
         if (!gwState.chiseledGems) {
           gwState.chiseledGems = { cracked: 0, cloudy: 0, polished: 0, radiant: 0, flawless: 0, prismatic: 0, sovereign: 0 };
         }
@@ -65,10 +67,92 @@
     } catch (_) {}
   }
 
-  function saveGwState() {
+  function saveGwState(syncCloud = true) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(gwState));
     } catch (_) {}
+    if (syncCloud) {
+      syncGemWorkshopToFirebase();
+    }
+  }
+
+  // --- FIREBASE REALTIME DATABASE CLOUD SYNC ---
+  function getFirebaseUserAndDb() {
+    if (typeof window.firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
+      return null;
+    }
+    try {
+      const auth = firebase.auth();
+      const db = firebase.database();
+      return { auth, db, user: auth.currentUser };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function syncGemWorkshopToFirebase() {
+    const fb = getFirebaseUserAndDb();
+    if (!fb || !fb.user) return;
+
+    const uid = fb.user.uid;
+    const rawEmail = fb.user.email || "";
+    const fallbackName = rawEmail.includes("@") ? rawEmail.split("@")[0] : "Miner";
+    const minerBadge = document.getElementById("activeMinerBadge")?.textContent || `[${fallbackName.toUpperCase()}]`;
+
+    const payload = {
+      username: fallbackName,
+      minerTag: minerBadge,
+      totalGemRarity: gwState.totalGemRarity,
+      totalChiseled: gwState.totalChiseled,
+      bestGemTierIdx: gwState.bestGemTierIdx,
+      nailLevel: gwState.nailLevel,
+      workshopLevel: gwState.workshopLevel,
+      gemWorkshop: {
+        blueprintOwned: gwState.blueprintOwned,
+        workshopLevel: gwState.workshopLevel,
+        nailLevel: gwState.nailLevel,
+        chiseledGems: gwState.chiseledGems,
+        totalChiseled: gwState.totalChiseled,
+        totalGemRarity: gwState.totalGemRarity,
+        bestGemTierIdx: gwState.bestGemTierIdx,
+        updatedAt: Date.now()
+      }
+    };
+
+    fb.db.ref(`players/${uid}`).update(payload).catch((err) => {
+      console.warn("Firebase Gem Workshop sync skipped:", err.message);
+    });
+  }
+
+  function loadGemWorkshopFromFirebase(user) {
+    const fb = getFirebaseUserAndDb();
+    if (!fb || !user) return;
+
+    fb.db.ref(`players/${user.uid}/gemWorkshop`).once("value").then((snap) => {
+      const remote = snap.val();
+      if (!remote) {
+        // First time syncing local gem progress to this Firebase account
+        syncGemWorkshopToFirebase();
+        return;
+      }
+
+      // Merge keeping whichever has higher Total Gem Rarity / Workshop progress
+      if ((remote.totalGemRarity || 0) >= gwState.totalGemRarity) {
+        gwState.blueprintOwned = Boolean(remote.blueprintOwned || gwState.blueprintOwned);
+        gwState.workshopLevel = Math.max(gwState.workshopLevel, remote.workshopLevel || 0);
+        gwState.nailLevel = Math.max(gwState.nailLevel, remote.nailLevel || 1);
+        gwState.totalChiseled = Math.max(gwState.totalChiseled, remote.totalChiseled || 0);
+        gwState.totalGemRarity = Math.max(gwState.totalGemRarity, remote.totalGemRarity || 0);
+        gwState.bestGemTierIdx = Math.max(gwState.bestGemTierIdx, remote.bestGemTierIdx ?? -1);
+        if (remote.chiseledGems) {
+          gwState.chiseledGems = Object.assign({}, gwState.chiseledGems, remote.chiseledGems);
+        }
+        saveGwState(false);
+        renderAllGemWorkshopUI();
+      } else {
+        syncGemWorkshopToFirebase();
+      }
+    }).catch(() => {});
   }
 
   function logToQuarry(msg, color = "#38bdf8") {
@@ -211,18 +295,19 @@
       const rolled = rollChiseledGemTier();
       gwState.chiseledGems[rolled.tier.id] = (gwState.chiseledGems[rolled.tier.id] || 0) + 1;
       gwState.totalChiseled += 1;
+      gwState.totalGemRarity += rolled.tier.rarityPoints;
       if (rolled.idx > gwState.bestGemTierIdx) {
         gwState.bestGemTierIdx = rolled.idx;
       }
 
       const sellVal = Math.round(rolled.tier.value * getValueMultiplier());
       logToQuarry(
-        `[+] ${getNailLabel()} chiseled a ${rolled.tier.name.toUpperCase()} GEM! (Est. ${sellVal}G)`,
+        `[+] ${getNailLabel()} chiseled a ${rolled.tier.name.toUpperCase()} GEM! (+${rolled.tier.rarityPoints} Total Gem Rarity | Est. ${sellVal}G)`,
         rolled.tier.color
       );
     }
 
-    saveGwState();
+    saveGwState(true);
     renderAllGemWorkshopUI();
   }
 
@@ -233,7 +318,7 @@
     } else {
       gwState.activeTool = gwState.activeTool === "pickaxe" ? "nail" : "pickaxe";
     }
-    saveGwState();
+    saveGwState(false);
     updateBottomToolbar();
     const label = gwState.activeTool === "nail" ? getNailLabel() : "Pickaxe";
     logToQuarry(`[*] Switched active tool to: ${label}`, "#fde68a");
@@ -298,7 +383,7 @@
             return;
           }
           gwState.blueprintOwned = true;
-          saveGwState();
+          saveGwState(true);
           logToQuarry("[+] Purchased Gem Workshop Blueprint! Build it in the Add-Ons tab.", "#4ade80");
           renderAllGemWorkshopUI();
         };
@@ -345,7 +430,7 @@
             return;
           }
           gwState.nailLevel += 1;
-          saveGwState();
+          saveGwState(true);
           logToQuarry(`[+] Leveled up to Rusty Nail LV. ${gwState.nailLevel}!`, "#c084fc");
           renderAllGemWorkshopUI();
         };
@@ -370,7 +455,7 @@
         sellBtn.onclick = () => {
           addGold(bagVal);
           for (const t of CHISELED_GEM_TIERS) gwState.chiseledGems[t.id] = 0;
-          saveGwState();
+          saveGwState(true);
           logToQuarry(`[+] Sold chiseled gem collection for +${bagVal}G!`, "#fbbf24");
           renderAllGemWorkshopUI();
         };
@@ -399,7 +484,7 @@
     card.innerHTML = `
       <div style="flex:1;">
         <div style="font-weight:900; font-size:15px; color:#38bdf8;">
-          GEM WORKSHOP (LV. ${lvl}/${WORKSHOP_MAX_LEVEL})
+          GEM WORKSHOP (LV. ${lvl}/${WORKSHOP_MAX_LEVEL}) &nbsp;|&nbsp; <span style="color:#fbbf24; font-size:12px;">Total Gem Rarity: ${gwState.totalGemRarity}</span>
         </div>
         <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
           ${lvl === 0
@@ -432,7 +517,7 @@
         }
         setOreCounts(ores.stone - nextCfg.stone, ores.iron - nextCfg.iron, ores.gems - nextCfg.gems);
         gwState.workshopLevel += 1;
-        saveGwState();
+        saveGwState(true);
 
         if (gwState.workshopLevel === 1) {
           logToQuarry("[*] GEM WORKSHOP BUILT! Received Rusty Nail LV. 1! Switch tools in the bottom toolbar or press [Q].", "#4ade80");
@@ -449,6 +534,133 @@
     }
   }
 
+  // --- LIVE FIREBASE LEADERBOARD RENDERER FOR TOTAL GEM RARITY ---
+  function renderGemRarityLeaderboard() {
+    const head = document.getElementById("leaderboardHead");
+    const body = document.getElementById("leaderboardBody");
+    if (!head || !body) return;
+
+    head.innerHTML = `
+      <tr style="border-bottom:2px solid #3f5747; color:#38bdf8;">
+        <th style="padding:8px;">RANK</th>
+        <th style="padding:8px;">MINER TAG</th>
+        <th style="padding:8px;">CHISEL TOOL</th>
+        <th style="padding:8px;">GEMS CHISELED</th>
+        <th style="padding:8px;">TOTAL GEM RARITY</th>
+        <th style="padding:8px;">RAREST CUT</th>
+      </tr>
+    `;
+
+    const fb = getFirebaseUserAndDb();
+    const currentUid = fb?.user?.uid || null;
+    const localMinerTag = document.getElementById("activeMinerBadge")?.textContent || "[NEIL]";
+    const localBestTier = gwState.bestGemTierIdx >= 0 ? CHISELED_GEM_TIERS[gwState.bestGemTierIdx] : null;
+
+    const renderRows = (rows) => {
+      rows.sort((a, b) => (b.rarity - a.rarity) || (b.count - a.count));
+      body.innerHTML = rows
+        .slice(0, 25)
+        .map(
+          (r, i) => `
+          <tr style="border-bottom:1px solid #2b3d32; ${r.isYou ? "background:#14261c; font-weight:900;" : ""}">
+            <td style="padding:8px; color:#fbbf24;">#${i + 1}</td>
+            <td style="padding:8px;">${r.tag} ${r.isYou ? "(YOU)" : ""}</td>
+            <td style="padding:8px; color:#cbd5e1;">${r.tool}</td>
+            <td style="padding:8px; color:#4ade80;">${r.count}</td>
+            <td style="padding:8px; color:#fbbf24; font-weight:900;">${r.rarity.toLocaleString()}</td>
+            <td style="padding:8px; color:${r.color}; font-weight:900;">${r.best}</td>
+          </tr>
+        `
+        )
+        .join("");
+    };
+
+    if (!fb) {
+      renderRows([
+        {
+          tag: localMinerTag,
+          tool: getNailLabel(),
+          count: gwState.totalChiseled,
+          rarity: gwState.totalGemRarity,
+          best: localBestTier ? localBestTier.name : "None",
+          color: localBestTier ? localBestTier.color : "#9ca3af",
+          isYou: true
+        }
+      ]);
+      return;
+    }
+
+    body.innerHTML = `<tr><td colspan="6" style="padding:12px; color:#9ca3af;">Loading Firebase Gem Rarity rankings...</td></tr>`;
+
+    fb.db.ref("players").orderByChild("totalGemRarity").limitToLast(25).once("value")
+      .then((snap) => {
+        const list = [];
+        let foundCurrentUser = false;
+
+        snap.forEach((child) => {
+          const uid = child.key;
+          const val = child.val() || {};
+          const gw = val.gemWorkshop || {};
+          const isYou = currentUid && uid === currentUid;
+          if (isYou) foundCurrentUser = true;
+
+          const rarity = isYou
+            ? Math.max(gwState.totalGemRarity, val.totalGemRarity ?? gw.totalGemRarity ?? 0)
+            : (val.totalGemRarity ?? gw.totalGemRarity ?? 0);
+          const count = isYou
+            ? Math.max(gwState.totalChiseled, val.totalChiseled ?? gw.totalChiseled ?? 0)
+            : (val.totalChiseled ?? gw.totalChiseled ?? 0);
+          const nailLv = isYou
+            ? Math.max(gwState.nailLevel, val.nailLevel ?? gw.nailLevel ?? 1)
+            : (val.nailLevel ?? gw.nailLevel ?? 1);
+          const bestIdx = isYou
+            ? Math.max(gwState.bestGemTierIdx, val.bestGemTierIdx ?? gw.bestGemTierIdx ?? -1)
+            : (val.bestGemTierIdx ?? gw.bestGemTierIdx ?? -1);
+
+          const tierObj = bestIdx >= 0 && CHISELED_GEM_TIERS[bestIdx] ? CHISELED_GEM_TIERS[bestIdx] : null;
+          const displayTag = val.minerTag || (val.username ? `[${val.username.toUpperCase()}]` : "[MINER]");
+
+          list.push({
+            tag: displayTag,
+            tool: `Rusty Nail LV. ${nailLv}`,
+            count,
+            rarity,
+            best: tierObj ? tierObj.name : "None",
+            color: tierObj ? tierObj.color : "#9ca3af",
+            isYou
+          });
+        });
+
+        // Ensure current player always appears even if not logged into Firebase yet
+        if (!foundCurrentUser) {
+          list.push({
+            tag: localMinerTag,
+            tool: getNailLabel(),
+            count: gwState.totalChiseled,
+            rarity: gwState.totalGemRarity,
+            best: localBestTier ? localBestTier.name : "None",
+            color: localBestTier ? localBestTier.color : "#9ca3af",
+            isYou: true
+          });
+        }
+
+        renderRows(list);
+      })
+      .catch(() => {
+        renderRows([
+          {
+            tag: localMinerTag,
+            tool: getNailLabel(),
+            count: gwState.totalChiseled,
+            rarity: gwState.totalGemRarity,
+            best: localBestTier ? localBestTier.name : "None",
+            color: localBestTier ? localBestTier.color : "#9ca3af",
+            isYou: true
+          }
+        ]);
+      });
+  }
+
   function setupProspectorPhilAndLeaderboard() {
     const philTopicBtn = document.querySelector('#philTab .topic-btn[data-topic="gemworkshop"]');
     if (philTopicBtn) {
@@ -458,7 +670,7 @@
           speech.innerHTML =
             `"Buy the <b>Gem Workshop Blueprint</b> from Hudson, build it in Add-Ons, and you'll get <b>Rusty Nail LV. 1</b>! ` +
             `Press <b>[Q]</b> or use the bottom toolbar to swap between your <b>Pickaxe</b> and <b>Rusty Nail</b>. ` +
-            `Chiseling gems grades them across <b>7 Rarity Tiers</b> (Cracked up to Sovereign)—level up your Rusty Nail at Hudson's up to <b>LV. 10</b> for huge rarity luck and gold value!"`;
+            `Every cut adds to your <b>Total Gem Rarity</b> on the Firebase Leaderboard (1 pt Cracked up to 60 pts Sovereign)!"`;
         }
       });
     }
@@ -466,46 +678,21 @@
     const gemLbBtn = document.querySelector('#leaderboardTab .lb-subtab[data-lbmode="gems"]');
     if (gemLbBtn) {
       gemLbBtn.addEventListener("click", () => {
-        const head = document.getElementById("leaderboardHead");
-        const body = document.getElementById("leaderboardBody");
-        if (!head || !body) return;
+        // Highlight active subtab button styling
+        document.querySelectorAll("#leaderboardTab .lb-subtab").forEach((b) => b.classList.add("secondary"));
+        gemLbBtn.classList.remove("secondary");
+        renderGemRarityLeaderboard();
+      });
+    }
 
-        const minerTag = document.getElementById("activeMinerBadge")?.textContent || "[NEIL]";
-        const bestTier = gwState.bestGemTierIdx >= 0 ? CHISELED_GEM_TIERS[gwState.bestGemTierIdx] : null;
-        const nailName = getNailLabel();
-
-        head.innerHTML = `
-          <tr style="border-bottom:2px solid #3f5747; color:#38bdf8;">
-            <th style="padding:8px;">RANK</th>
-            <th style="padding:8px;">MINER TAG</th>
-            <th style="padding:8px;">CHISEL TOOL</th>
-            <th style="padding:8px;">WORKSHOP LV</th>
-            <th style="padding:8px;">GEMS CHISELED</th>
-            <th style="padding:8px;">RAREST CUT</th>
-          </tr>
-        `;
-
-        const rows = [
-          { tag: minerTag, tool: nailName, lv: gwState.workshopLevel, count: gwState.totalChiseled, best: bestTier ? bestTier.name : "None", color: bestTier ? bestTier.color : "#9ca3af", isYou: true },
-          { tag: "[PROSPECTOR_PHIL]", tool: "Rusty Nail LV. 10", lv: 3, count: 142, best: "Sovereign", color: "#f43f5e" },
-          { tag: "[HUDSON_FORGE]", tool: "Rusty Nail LV. 7", lv: 3, count: 88, best: "Prismatic", color: "#22d3ee" },
-          { tag: "[CARTER_SCOUT]", tool: "Rusty Nail LV. 4", lv: 2, count: 41, best: "Flawless", color: "#fbbf24" }
-        ].sort((a, b) => b.count - a.count);
-
-        body.innerHTML = rows
-          .map(
-            (r, i) => `
-            <tr style="border-bottom:1px solid #2b3d32; ${r.isYou ? "background:#14261c; font-weight:900;" : ""}">
-              <td style="padding:8px; color:#fbbf24;">#${i + 1}</td>
-              <td style="padding:8px;">${r.tag} ${r.isYou ? "(YOU)" : ""}</td>
-              <td style="padding:8px; color:#cbd5e1;">${r.tool}</td>
-              <td style="padding:8px;">LV. ${r.lv}</td>
-              <td style="padding:8px; color:#4ade80;">${r.count}</td>
-              <td style="padding:8px; color:${r.color}; font-weight:900;">${r.best}</td>
-            </tr>
-          `
-          )
-          .join("");
+    // Hook into the existing "SYNC SAVE & SCORE" button so Firebase gets Gem Workshop stats too
+    const syncBtn = document.getElementById("syncScoreBtn");
+    if (syncBtn) {
+      syncBtn.addEventListener("click", () => {
+        syncGemWorkshopToFirebase();
+        if (!gemLbBtn?.classList.contains("secondary")) {
+          setTimeout(renderGemRarityLeaderboard, 350);
+        }
       });
     }
   }
@@ -520,6 +707,16 @@
     loadGwState();
     renderAllGemWorkshopUI();
     setupProspectorPhilAndLeaderboard();
+
+    // Listen for Firebase Auth state changes to sync & load cloud Gem Workshop progress
+    const fb = getFirebaseUserAndDb();
+    if (fb && fb.auth) {
+      fb.auth.onAuthStateChanged((user) => {
+        if (user) {
+          loadGemWorkshopFromFirebase(user);
+        }
+      });
+    }
 
     const switchBtn = document.getElementById("switchToolBtn");
     if (switchBtn) {
@@ -558,6 +755,7 @@
     state: gwState,
     chisel: performRustyNailChisel,
     switchTool: switchActiveTool,
+    syncFirebase: syncGemWorkshopToFirebase,
     refresh: renderAllGemWorkshopUI
   };
 })();
