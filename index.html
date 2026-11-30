@@ -642,20 +642,34 @@
 
   <script>
     (function () {
-      const origGetById = document.getElementById.bind(document);
-      const fallbackCache = Object.create(null);
-      document.getElementById = function (id) {
-        const el = origGetById(id);
-        if (el) return el;
-        if (!fallbackCache[id]) {
-          const dummy = document.createElement("span");
-          dummy.id = id;
-          dummy.style.display = "none";
-          fallbackCache[id] = dummy;
+      const dummyCache = Object.create(null);
+      function getDummy(key) {
+        if (!dummyCache[key]) {
+          console.warn("[Rock Chopper] Created fallback element for missing selector:", key);
+          const span = document.createElement("span");
+          span.style.display = "none";
+          dummyCache[key] = span;
         }
-        return fallbackCache[id];
+        return dummyCache[key];
+      }
+
+      const origGetById = document.getElementById.bind(document);
+      document.getElementById = function (id) {
+        return origGetById(id) || getDummy("#" + id);
+      };
+
+      const origQuerySelector = document.querySelector.bind(document);
+      document.querySelector = function (selector) {
+        const found = origQuerySelector(selector);
+        if (found) return found;
+        // Return a safe dummy element if script.js queries a removed HUD span/counter
+        if (typeof selector === "string" && !selector.startsWith(":")) {
+          return getDummy(selector);
+        }
+        return null;
       };
     })();
+  </script>
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
