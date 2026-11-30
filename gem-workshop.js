@@ -1,5 +1,4 @@
 (() => {
-  // 7 Chiseled Gem Rarity Tiers (with Rarity Points for Leaderboard ranking)
   const CHISELED_GEM_TIERS = [
     { id: "cracked",   name: "Cracked",   color: "#9ca3af", value: 14,  weight: 34,  rarityPoints: 1  },
     { id: "cloudy",    name: "Cloudy",    color: "#4ade80", value: 28,  weight: 26,  rarityPoints: 2  },
@@ -21,7 +20,6 @@
 
   const STORAGE_KEY = "rockChopperGemWorkshop_v2";
 
-  // Crisp 16x16 Pixel-Art SVG Icons (no remaining-count numbers)
   const PICKAXE_PIXEL_SVG = `
     <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" style="display:inline-block;vertical-align:middle;flex-shrink:0;">
       <rect x="3" y="2" width="8" height="2" fill="#94a3b8"/>
@@ -53,8 +51,8 @@
 
   const gwState = {
     blueprintOwned: false,
-    workshopLevel: 0, // 0 = not built, 1..3 = built & upgraded
-    nailLevel: 1,     // Rusty Nail LV. 1 .. LV. 10
+    workshopLevel: 0,
+    nailLevel: 1,
     activeTool: "pickaxe", // "pickaxe" | "nail"
     chiseledGems: {
       cracked: 0,
@@ -106,7 +104,6 @@
     }
   }
 
-  // --- FIREBASE REALTIME DATABASE CLOUD SYNC ---
   function getFirebaseUserAndDb() {
     if (typeof window.firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
       return null;
@@ -150,13 +147,8 @@
       workshopLevel: gwState.workshopLevel
     };
 
-    fb.db.ref(`leaderboard/${uid}`).update(leaderboardUpdate).catch((err) => {
-      console.warn("Firebase Gem Workshop leaderboard sync skipped:", err.message);
-    });
-
-    fb.db.ref(`saves/${uid}/gemWorkshop`).set(gemWorkshopSave).catch((err) => {
-      console.warn("Firebase Gem Workshop save sync skipped:", err.message);
-    });
+    fb.db.ref(`leaderboard/${uid}`).update(leaderboardUpdate).catch(() => {});
+    fb.db.ref(`saves/${uid}/gemWorkshop`).set(gemWorkshopSave).catch(() => {});
   }
 
   function loadGemWorkshopFromFirebase(user) {
@@ -305,8 +297,6 @@
     return weighted[0];
   }
 
-  // --- CHECK IF TARGET ROCK CAN BE BROKEN BY RUSTY NAIL ---
-  // Rusty Nail can ONLY break Gem rocks and Smaller rocks (Common / Uncommon / Small)
   function canRustyNailBreakTarget(targetText) {
     const t = (targetText || "").toLowerCase();
     const isGemRock = /gem|rare|epic|mythic|exotic|secret|divine|galactic|glitched|apex|crystal/i.test(t);
@@ -314,42 +304,99 @@
     return { allowed: isGemRock || isSmallerRock, isGemRock, isSmallerRock };
   }
 
-  // --- REPLACE PICKAXE IN MINER'S HAND ON THE QUARRY CANVAS ---
-  // Intercepts pickaxe head/handle drawing inside script.js when Rusty Nail is equipped
-  // so the Rusty Nail replaces the pickaxe directly in your miner's hand (not floating separately)
+  // --- DIRECTLY REPLACE PICKAXE IN HAND WITH RUSTY NAIL ON CANVAS ---
+  // Intercepts rotated tool rendering in script.js (ctx.rotate is used specifically for swinging/holding the pickaxe)
+  // Suppresses the pickaxe head & shaft rects and draws the Rusty Nail in the exact same hand transform!
   function installHandToolReplacer() {
     window.equippedQuarryTool = gwState.activeTool;
 
     const mineCanvas = document.getElementById("mineCanvas");
     if (!mineCanvas) return;
     const ctx = mineCanvas.getContext("2d");
-    if (!ctx || ctx.__gwToolHooked) return;
-    ctx.__gwToolHooked = true;
+    if (!ctx || ctx.__gwHandToolHooked) return;
+    ctx.__gwHandToolHooked = true;
 
+    let rotateDepth = 0;
+    let drewNailThisTransform = false;
+
+    const origSave = ctx.save.bind(ctx);
+    const origRestore = ctx.restore.bind(ctx);
+    const origRotate = ctx.rotate.bind(ctx);
     const origFillRect = ctx.fillRect.bind(ctx);
-    ctx.fillRect = function (x, y, w, h) {
-      if (gwState.workshopLevel >= 1 && gwState.activeTool === "nail") {
-        // Recolor pickaxe wooden handle & pickaxe head pixels drawn near the miner into rusted iron & oxidized nail tones
-        const fill = String(ctx.fillStyle || "").toLowerCase();
-        // Typical pickaxe handle browns (#78350f, #92400e, #854d0e, #a16207, #b45309, #6b4423, #8b5a2b)
-        const isWoodHandle = /^#(78350f|92400e|854d0e|a16207|6b4423|8b5a2b|7c2d12|5c4033)$/.test(fill);
-        // Typical pickaxe head colors (stone grey, iron silver, gold, diamond cyan, mythic purple, etc.) when small tool-sized rects
-        const isSmallToolRect = Math.abs(w) <= 28 && Math.abs(h) <= 28 && (Math.abs(w) >= 2 || Math.abs(h) >= 2);
 
-        if (isWoodHandle && isSmallToolRect) {
-          ctx.fillStyle = "#78716c"; // Iron nail shaft
-          origFillRect(x, y, w, h);
-          ctx.fillStyle = "#b45309"; // Rust fleck
-          origFillRect(x, y, Math.max(2, w * 0.5), Math.max(2, h * 0.5));
-          return;
+    const savedDepths = [];
+
+    ctx.save = function () {
+      savedDepths.push({ rotateDepth, drewNailThisTransform });
+      origSave();
+    };
+
+    ctx.restore = function () {
+      origRestore();
+      const prev = savedDepths.pop();
+      if (prev) {
+        rotateDepth = prev.rotateDepth;
+        drewNailThisTransform = prev.drewNailThisTransform;
+      } else {
+        rotateDepth = 0;
+        drewNailThisTransform = false;
+      }
+    };
+
+    ctx.rotate = function (angle) {
+      rotateDepth++;
+      drewNailThisTransform = false;
+      origRotate(angle);
+    };
+
+    function drawHandRustyNail(g) {
+      // Drawn in the miner's exact hand coordinate space where the pickaxe handle/head normally renders
+      // Dark outline
+      g.fillStyle = "#090d0a";
+      g.fillRect(-3, -6, 6, 10);
+      g.fillRect(2, -3, 16, 6);
+
+      // Flat Rusted Nail Head (at the hand grip)
+      g.fillStyle = "#78716c";
+      g.fillRect(-2, -5, 4, 8);
+      g.fillStyle = "#b45309";
+      g.fillRect(-2, -4, 3, 3);
+      g.fillStyle = "#57534e";
+      g.fillRect(0, 0, 2, 3);
+
+      // Tapered Iron Shaft with Rust Patches
+      g.fillStyle = "#a8a29e";
+      g.fillRect(2, -2, 11, 4);
+      g.fillStyle = "#c2410c";
+      g.fillRect(4, -2, 3, 2);
+      g.fillStyle = "#9a3412";
+      g.fillRect(8, 0, 3, 2);
+
+      // Sharp Chisel Tip
+      g.fillStyle = "#e2e8f0";
+      g.fillRect(13, -1, 4, 2);
+    }
+
+    ctx.fillRect = function (x, y, w, h) {
+      // When Rusty Nail is equipped and script.js is inside a rotated hand-tool transform,
+      // replace the pickaxe handle/head rectangles with the Rusty Nail sprite in hand
+      if (
+        gwState.workshopLevel >= 1 &&
+        gwState.activeTool === "nail" &&
+        rotateDepth > 0 &&
+        Math.abs(w) <= 36 &&
+        Math.abs(h) <= 36
+      ) {
+        if (!drewNailThisTransform) {
+          drewNailThisTransform = true;
+          drawHandRustyNail(ctx);
         }
+        return; // Suppress original pickaxe rectangle
       }
       origFillRect(x, y, w, h);
     };
   }
 
-  // --- QUARRY SWING WITH RUSTY NAIL ---
-  // Allows breaking Gem rocks & Smaller rocks; blocks giant boulders/bosses
   function handleQuarryNailSwing(e) {
     if (gwState.workshopLevel < 1 || gwState.activeTool !== "nail") return true;
 
@@ -366,7 +413,6 @@
       return false;
     }
 
-    // If it's a Gem rock (or player has a Raw Gem to chisel), chisel a graded gem
     if (check.isGemRock || ores.gems > 0) {
       performRustyNailChisel(true);
     }
@@ -451,7 +497,6 @@
     hud.style.display = "inline-flex";
     btn.style.display = "inline-flex";
 
-    // Keep Switch Tool button styled with white text on solid blue background
     btn.style.background = "#0284c7";
     btn.style.borderColor = "#38bdf8";
     btn.style.color = "#ffffff";
@@ -475,7 +520,6 @@
     }
   }
 
-  // --- DEDICATED GEM WORKSHOP TOP-BAR TAB RENDERER ---
   function renderGemWorkshopTab() {
     const grid = document.getElementById("gemWorkshopMainGrid");
     if (!grid) return;
@@ -505,7 +549,6 @@
       `;
     }).join("");
 
-    // Icons and buttons omit remaining-item counts
     grid.innerHTML = `
       <div class="shop-item">
         <div style="display:flex; gap:10px; align-items:flex-start;">
@@ -516,7 +559,7 @@
             <div style="font-weight:900; font-size:15px; color:#fde68a;">${getNailLabel().toUpperCase()}</div>
             <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
               Rarity Luck Bonus: <b style="color:#4ade80;">+${curBonus}%</b> &nbsp;|&nbsp; Value Multiplier: <b style="color:#fbbf24;">${getValueMultiplier()}x</b><br>
-              Replaces your Pickaxe when equipped—breaks Gems and smaller rocks only.
+              Replaces your Pickaxe in hand when equipped—breaks Gems and smaller rocks only.
             </div>
           </div>
         </div>
@@ -778,7 +821,6 @@
     }
   }
 
-  // --- LIVE FIREBASE LEADERBOARD RENDERER FOR TOTAL GEM RARITY ---
   function renderGemRarityLeaderboard() {
     const head = document.getElementById("leaderboardHead");
     const body = document.getElementById("leaderboardBody");
@@ -911,7 +953,7 @@
         if (speech) {
           speech.innerHTML =
             `"Buy the <b>Gem Workshop Blueprint</b> from Hudson and build it in Add-Ons to unlock the <b>Gem Workshop</b> tab in the top bar and your <b>Rusty Nail LV. 1</b>! ` +
-            `When equipped, the Rusty Nail replaces your Pickaxe and breaks <b>Gems and smaller rocks only</b>—swap back to your Pickaxe with <b>[Q]</b> for giant boulders!"`;
+            `When equipped, the Rusty Nail replaces your Pickaxe in hand and breaks <b>Gems and smaller rocks only</b>—swap back to your Pickaxe with <b>[Q]</b> for giant boulders!"`;
         }
       });
     }
@@ -974,7 +1016,6 @@
       switchBtn.addEventListener("click", () => switchActiveTool());
     }
 
-    // Intercept quarry swing inputs in capture phase so Rusty Nail enforces Gems + Smaller Rocks only
     window.addEventListener(
       "keydown",
       (e) => {
