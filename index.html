@@ -641,6 +641,22 @@
     </div>
   </div>
 
+  <!-- Safety fallback elements in case cloud save sync references legacy HUD IDs -->
+  <div id="legacy-hud-fallback" style="display:none;" aria-hidden="true">
+    <span id="userDisplay"></span>
+    <span id="playerName"></span>
+    <span id="pickName"></span>
+    <span id="curPick"></span>
+    <span id="nextPick"></span>
+    <span id="armorLevel"></span>
+    <span id="bootsLevel"></span>
+    <span id="parkourStatus"></span>
+    <span id="parkourBest"></span>
+    <span id="dailyStreak"></span>
+    <span id="bossKills"></span>
+    <span id="totalRocks"></span>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
