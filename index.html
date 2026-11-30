@@ -225,11 +225,11 @@
 
         <div class="toolbar-tabs">
           <button class="tab-btn active" data-tab="quarryTab">Quarry</button>
-          <button class="tab-btn" data-tab="dailyTab">Daily (<span id="tabDailyCount">0</span>/4)</button>
+          <button class="tab-btn" data-tab="dailyTab">Daily</button>
           <button class="tab-btn" data-tab="hudsonTab">Hudson's Shop</button>
-          <button class="tab-btn" data-tab="addonsTab">Add-Ons (<span id="tabAddonCount">0</span>)</button>
+          <button class="tab-btn" data-tab="addonsTab">Add-Ons</button>
           <button class="tab-btn" id="gemWorkshopTabBtn" data-tab="gemWorkshopTab" style="display:none;">Gem Workshop</button>
-          <button class="tab-btn" data-tab="petsTab">Pets (<span id="tabEggCount">0</span>)</button>
+          <button class="tab-btn" data-tab="petsTab">Pets</button>
           <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
           <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
         </div>
@@ -277,7 +277,7 @@
             <span id="controlsHintText">Move: <b>WASD / Arrows / D-Pad</b> • Chop/Chisel: <b>Space / Click / Q (Switch)</b></span>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span id="activeToolHud" style="display:none; background:#0c120e; border:2px solid #f59e0b; color:#fde68a; padding:4px 8px; font-size:11px; font-weight:900; align-items:center; gap:6px;">TOOL: PICKAXE</span>
-              <button class="mini-btn secondary" id="switchToolBtn" style="display:none; border-color:#38bdf8; color:#38bdf8; align-items:center; gap:6px;">Switch Tool [Q]</button>
+              <button class="mini-btn" id="switchToolBtn" style="display:none; background:#0284c7; border-color:#38bdf8; color:#ffffff; align-items:center; gap:6px;">Switch Tool [Q]</button>
               <button class="mini-btn" id="toggleParkourBtn" style="display:none; background:#15803d; border-color:#4ade80;">Enter Parkour</button>
               <button class="mini-btn secondary" id="summonBossBtn" style="background:#7f1d1d; border-color:#f87171;">Summon Boss (15 STN)</button>
               <button class="mini-btn" id="newFloorBtn">New Quarry</button>
@@ -429,7 +429,7 @@
                     Equipped Companion: <b style="color:#4ade80;" id="equippedPetName">None</b>
                   </div>
                   <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="mini-btn" id="hatchEggBtn">HATCH QUARRY EGG (<span id="btnEggCount">0</span>)</button>
+                    <button class="mini-btn" id="hatchEggBtn">HATCH QUARRY EGG</button>
                     <button class="mini-btn secondary" id="unequipPetBtn">UNEQUIP PET</button>
                   </div>
                 </div>
@@ -561,7 +561,7 @@
         </div>
         <div style="display:flex; gap:6px;">
           <button class="mini-btn" id="sellOresBtn" style="flex:1;">Sell (<span id="sideSellPreview">0</span>G)</button>
-          <button class="mini-btn secondary" id="sideHatchBtn" style="flex:1;">Hatch (<span id="sideEggCount">0</span>)</button>
+          <button class="mini-btn secondary" id="sideHatchBtn" style="flex:1;">Hatch</button>
         </div>
 
         <div style="font-weight:900; color:#f87171; font-size:12px; margin-top:2px;">RARE BOSS RELICS (<span id="relicCount">0</span>/4)</div>
@@ -606,6 +606,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="script.js?v=8"></script>
   <script src="parkour.js?v=6"></script>
-  <script src="gem-workshop.js?v=5"></script>
+  <script src="gem-workshop.js?v=6"></script>
 </body>
 </html>
