@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rock Chopper</title>
   <link rel="stylesheet" href="style.css?v=2" />
-  <style>
+  <style id="rock-chopper-overrides">
     :root {
       --char-grid-top: 52%;
       --enter-btn-top: 78%;
@@ -33,13 +33,14 @@
       width: 100%;
     }
 
-    /* SIDE-BY-SIDE LAYOUT: Center Stage Left + Sidebar Right */
-    #rock-chopper-game .main-layout {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) 280px !important;
-      grid-template-rows: auto !important;
+    /* FORCE SIDE-BY-SIDE LAYOUT: Center Stage Left + Sidebar Right */
+    html body #rock-chopper-game .main-layout {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
       gap: 12px !important;
-      align-items: start !important;
       width: 100% !important;
       max-width: 1440px !important;
       margin: 0 auto !important;
@@ -47,22 +48,25 @@
       flex: 1 !important;
     }
 
-    #rock-chopper-game .center-stage {
-      grid-column: 1 !important;
+    html body #rock-chopper-game .main-layout > .center-stage {
+      flex: 1 1 auto !important;
       min-width: 0 !important;
-      width: 100% !important;
+      width: calc(100% - 296px) !important;
+      float: none !important;
+      position: relative !important;
     }
 
-    #rock-chopper-game .side-stack {
-      grid-column: 2 !important;
+    html body #rock-chopper-game .main-layout > .side-stack {
+      flex: 0 0 280px !important;
       width: 280px !important;
       min-width: 280px !important;
       max-width: 280px !important;
+      float: none !important;
+      position: sticky !important;
+      top: 10px !important;
       display: flex !important;
       flex-direction: column !important;
       gap: 8px !important;
-      position: sticky !important;
-      top: 10px !important;
     }
 
     #quarryTab {
@@ -162,15 +166,15 @@
         grid-template-columns: 1fr;
         gap: 6px;
       }
-      #rock-chopper-game .main-layout {
-        grid-template-columns: 1fr !important;
+      html body #rock-chopper-game .main-layout {
+        flex-direction: column !important;
       }
-      #rock-chopper-game .center-stage,
-      #rock-chopper-game .side-stack {
-        grid-column: 1 !important;
+      html body #rock-chopper-game .main-layout > .center-stage,
+      html body #rock-chopper-game .main-layout > .side-stack {
         width: 100% !important;
-        min-width: 0 !important;
         max-width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
         position: static !important;
       }
     }
