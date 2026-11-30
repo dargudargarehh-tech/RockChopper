@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rock Chopper</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
   <style>
     /* Fine-tune these percentages if needed to match your screen aspect ratio */
     :root {
@@ -142,7 +142,7 @@
       <button class="start-btn" id="startGameBtn" aria-label="Enter Smashcenter">ENTER SMASHCENTER</button>
     </div>
 
-    <!-- PIXEL HUD & TOOLBAR (ZERO EMOJIS) -->
+    <!-- PIXEL HUD & TOOLBAR -->
     <div class="top-bar">
       <div class="brand-group">
         <h1 class="game-title">
@@ -194,18 +194,19 @@
 
             <div class="touch-actions">
               <button class="chop-touch-btn" id="touchChopBtn">
-                <span class="emoji-color" id="touchActionIcon" style="font-size:28px;">⛏️</span>
                 <span id="touchActionLabel">CHOP</span>
               </button>
             </div>
           </div>
 
           <div class="controls-bar">
-            <span id="controlsHintText">Move: <b>WASD / Arrows / D-Pad</b> • Chop: <b>Space / Click / CHOP</b> • Find <span class="emoji-color">🪜</span> <b>Gate</b></span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="mini-btn" id="toggleParkourBtn" style="display:none; background:#15803d; border-color:#4ade80;"><span class="emoji-color">🏃</span> Enter Parkour</button>
-              <button class="mini-btn secondary" id="summonBossBtn" style="background:#7f1d1d; border-color:#f87171;"><span class="emoji-color">👹</span> Summon Boss (15 STN)</button>
-              <button class="mini-btn" id="newFloorBtn"><span class="emoji-color">🔄</span> New Quarry</button>
+            <span id="controlsHintText">Move: <b>WASD / Arrows / D-Pad</b> • Chop/Chisel: <b>Space / Click / Q (Switch)</b></span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span id="activeToolHud" style="display:none; background:#0c120e; border:2px solid #f59e0b; color:#fde68a; padding:4px 8px; font-size:11px; font-weight:900;">TOOL: PICKAXE</span>
+              <button class="mini-btn secondary" id="switchToolBtn" style="display:none; border-color:#38bdf8; color:#38bdf8;">Switch to Nail [Q]</button>
+              <button class="mini-btn" id="toggleParkourBtn" style="display:none; background:#15803d; border-color:#4ade80;">Enter Parkour</button>
+              <button class="mini-btn secondary" id="summonBossBtn" style="background:#7f1d1d; border-color:#f87171;">Summon Boss (15 STN)</button>
+              <button class="mini-btn" id="newFloorBtn">New Quarry</button>
             </div>
           </div>
         </div>
@@ -215,7 +216,6 @@
           <div class="npc-screen">
             <div class="npc-card-wrap">
               <div class="npc-header">
-                <div class="npc-portrait emoji-color">📋</div>
                 <div style="flex:1;">
                   <div style="font-size:20px; font-weight:900; color:#38bdf8;">SMASHCENTER DAILY CHALLENGES</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">COMPLETE DAILY TASKS TO EARN BONUS XP &amp; CLIMB THE DAILY LEADERBOARD</div>
@@ -237,18 +237,17 @@
           <div class="npc-screen">
             <div class="npc-card-wrap">
               <div class="npc-header">
-                <div class="npc-portrait emoji-color">🧑‍💼</div>
                 <div>
                   <div style="font-size:20px; font-weight:900; color:#fbbf24;">HUDSON — QUARRY OUTFITTER</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">PICKAXE FORGE, GEAR &amp; SMASHCENTER BLUEPRINTS</div>
-                  <div class="npc-speech" id="hudsonSpeech">"Welcome to my pixel outpost! Trade ores for Gold, upgrade your pickaxe, or buy Add-On Blueprints—including the new Parkour Course!"</div>
+                  <div class="npc-speech" id="hudsonSpeech">"Welcome to my pixel outpost! Trade ores for Gold, upgrade your pickaxe, or buy Add-On Blueprints—including the Parkour Course and Gem Workshop!"</div>
                 </div>
               </div>
 
               <div class="shop-grid">
                 <div class="shop-item">
                   <div>
-                    <div style="font-weight:900; font-size:15px; color:#fbbf24;"><span class="emoji-color">💰</span> SELL SATCHEL ORES</div>
+                    <div style="font-weight:900; font-size:15px; color:#fbbf24;">SELL SATCHEL ORES</div>
                     <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Trade all Stone, Iron, and Rare Gems for instant Gold.</div>
                   </div>
                   <button class="mini-btn" id="hudsonSellBtn">SELL ALL (<span id="sellValuePreview">0</span>G)</button>
@@ -256,7 +255,7 @@
 
                 <div class="shop-item">
                   <div>
-                    <div style="font-weight:900; font-size:15px; color:#38bdf8;"><span class="emoji-color">⛏️</span> FORGE NEXT PICKAXE</div>
+                    <div style="font-weight:900; font-size:15px; color:#38bdf8;">FORGE NEXT PICKAXE</div>
                     <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
                       Current: <b id="shopCurPick" style="color:#fde68a;">Wood Pickaxe</b><br>
                       Next: <b id="shopNextPick" style="color:#4ade80;">Stone Pickaxe (+4 ATK)</b>
@@ -267,7 +266,7 @@
 
                 <div class="shop-item">
                   <div>
-                    <div style="font-weight:900; font-size:15px; color:#4ade80;"><span class="emoji-color">🦺</span> REINFORCED FIELD VEST</div>
+                    <div style="font-weight:900; font-size:15px; color:#4ade80;">REINFORCED FIELD VEST</div>
                     <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Adds <b>+25 Max HP</b> to survive fierce quarry critters &amp; bosses.</div>
                   </div>
                   <button class="mini-btn" id="upgArmor">BUY VEST (<span id="armorCost">25</span>G)</button>
@@ -275,7 +274,7 @@
 
                 <div class="shop-item">
                   <div>
-                    <div style="font-weight:900; font-size:15px; color:#f472b6;"><span class="emoji-color">🥾</span> TRAIL RUNNER BOOTS</div>
+                    <div style="font-weight:900; font-size:15px; color:#f472b6;">TRAIL RUNNER BOOTS</div>
                     <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Increases movement speed across the quarry and Parkour Course.</div>
                   </div>
                   <button class="mini-btn" id="upgBoots">UPGRADE (<span id="bootsCost">30</span>G)</button>
@@ -283,7 +282,7 @@
 
                 <div class="shop-item">
                   <div>
-                    <div style="font-weight:900; font-size:15px; color:#f87171;"><span class="emoji-color">🧪</span> FIELD MED-TONIC</div>
+                    <div style="font-weight:900; font-size:15px; color:#f87171;">FIELD MED-TONIC</div>
                     <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Restores <b>+60 HP</b> immediately.</div>
                   </div>
                   <button class="mini-btn secondary" id="healBtn">DRINK (15G)</button>
@@ -292,7 +291,7 @@
 
               <!-- BLUEPRINT SECTION INSIDE HUDSON'S SHOP -->
               <div style="margin-top:16px; border-top:2px solid #3f5747; padding-top:14px;">
-                <div style="font-size:15px; font-weight:900; color:#38bdf8; margin-bottom:4px;"><span class="emoji-color">📐</span> SMASHCENTER ADD-ON BLUEPRINTS</div>
+                <div style="font-size:15px; font-weight:900; color:#38bdf8; margin-bottom:4px;">SMASHCENTER ADD-ON BLUEPRINTS</div>
                 <div style="font-size:12px; color:#9ca3af; margin-bottom:10px;">Buy a blueprint with Gold here, then head to the <b>Add-Ons</b> tab to construct and upgrade it using your harvested ores!</div>
                 <div class="shop-grid" id="hudsonBlueprintsGrid"></div>
               </div>
@@ -305,7 +304,6 @@
           <div class="npc-screen">
             <div class="npc-card-wrap">
               <div class="npc-header">
-                <div class="npc-portrait emoji-color">🏗️</div>
                 <div>
                   <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER ADD-ONS WORKSHOP</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">CRAFT &amp; UPGRADE BASE STRUCTURES WITH HARVESTED ORES</div>
@@ -328,7 +326,6 @@
           <div class="npc-screen">
             <div class="npc-card-wrap">
               <div class="npc-header">
-                <div class="npc-portrait emoji-color">🥚</div>
                 <div>
                   <div style="font-size:20px; font-weight:900; color:#fbbf24;">QUARRY HATCHERY &amp; PET PEN</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">HATCH QUARRY EGGS, BEAT BOSSES, OR CONQUER THE PARKOUR COURSE</div>
@@ -337,7 +334,7 @@
                     Equipped Companion: <b style="color:#4ade80;" id="equippedPetName">None</b>
                   </div>
                   <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="mini-btn" id="hatchEggBtn"><span class="emoji-color">🐣</span> HATCH QUARRY EGG (<span id="btnEggCount">0</span>)</button>
+                    <button class="mini-btn" id="hatchEggBtn">HATCH QUARRY EGG (<span id="btnEggCount">0</span>)</button>
                     <button class="mini-btn secondary" id="unequipPetBtn">UNEQUIP PET</button>
                   </div>
                 </div>
@@ -353,28 +350,28 @@
           <div class="npc-screen">
             <div class="npc-card-wrap">
               <div class="npc-header">
-                <div class="npc-portrait emoji-color">🕵️‍♂️</div>
                 <div>
                   <div style="font-size:20px; font-weight:900; color:#fbbf24;">PROSPECTOR PHIL — VETERAN ROCKHOUND</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">DAILY CHALLENGES, PARKOUR, BOSS &amp; RARITY EXPERT</div>
+                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">DAILY CHALLENGES, PARKOUR, GEM WORKSHOP, BOSS &amp; RARITY EXPERT</div>
                   <div class="npc-speech" id="philSpeech">"Howdy, partner! Check the Daily tab for 4 fresh tasks every day—beating them grants instant XP and ranks you up on the Daily Challenges Leaderboard!"</div>
                 </div>
               </div>
 
               <div class="tip-topics">
-                <button class="topic-btn" data-topic="daily"><span class="emoji-color">📋</span> Daily Challenges &amp; XP</button>
-                <button class="topic-btn" data-topic="parkour"><span class="emoji-color">🏃</span> Parkour Course &amp; Chikorita</button>
-                <button class="topic-btn" data-topic="bosses"><span class="emoji-color">👹</span> Quarry Bosses &amp; Relics</button>
-                <button class="topic-btn" data-topic="addons"><span class="emoji-color">🏗️</span> Add-Ons &amp; Blueprints</button>
-                <button class="topic-btn" data-topic="pets"><span class="emoji-color">🐾</span> Quarry Pets &amp; Eggs</button>
-                <button class="topic-btn" data-topic="rarities"><span class="emoji-color">🔍</span> All 11 Rarity Tiers</button>
-                <button class="topic-btn" data-topic="materials"><span class="emoji-color">⛏️</span> Pickaxe Materials</button>
-                <button class="topic-btn" data-topic="crew"><span class="emoji-color">🕵️</span> Neil, Xavier &amp; Carter</button>
-                <button class="topic-btn" data-topic="random"><span class="emoji-color">📁</span> Field Note Tip</button>
+                <button class="topic-btn" data-topic="daily">Daily Challenges &amp; XP</button>
+                <button class="topic-btn" data-topic="gemworkshop">Gem Workshop &amp; Nail</button>
+                <button class="topic-btn" data-topic="parkour">Parkour Course &amp; Chikorita</button>
+                <button class="topic-btn" data-topic="bosses">Quarry Bosses &amp; Relics</button>
+                <button class="topic-btn" data-topic="addons">Add-Ons &amp; Blueprints</button>
+                <button class="topic-btn" data-topic="pets">Quarry Pets &amp; Eggs</button>
+                <button class="topic-btn" data-topic="rarities">All 11 Rarity Tiers</button>
+                <button class="topic-btn" data-topic="materials">Pickaxe Materials</button>
+                <button class="topic-btn" data-topic="crew">Neil, Xavier &amp; Carter</button>
+                <button class="topic-btn" data-topic="random">Field Note Tip</button>
               </div>
 
               <div style="background:#1b2820; border:3px solid #3f5747; padding:14px;">
-                <div style="font-weight:900; color:#fbbf24; margin-bottom:8px; font-size:13px;"><span class="emoji-color">🗂️</span> PROSPECTOR PHIL'S 11-TIER RARITY CHART</div>
+                <div style="font-weight:900; color:#fbbf24; margin-bottom:8px; font-size:13px;">PROSPECTOR PHIL'S 11-TIER RARITY CHART</div>
                 <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:6px; font-size:11px;">
                   <div style="background:#0e1511; padding:7px; border-left:4px solid #9ca3af;"><b style="color:#9ca3af;">1. COMMON</b><br>1x Ore</div>
                   <div style="background:#0e1511; padding:7px; border-left:4px solid #4ade80;"><b style="color:#4ade80;">2. UNCOMMON</b><br>2x Iron</div>
@@ -398,14 +395,13 @@
           <div class="npc-screen">
             <div class="npc-card-wrap">
               <div class="npc-header">
-                <div class="npc-portrait emoji-color">🏆</div>
                 <div style="flex:1;">
                   <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER ONLINE LEADERBOARD</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">GLOBAL ONLINE ACCOUNT RANKINGS, DAILY CHALLENGES &amp; CLOUD SAVES</div>
                   <div class="npc-speech" id="authStatusMsg">Create a Miner Account or log in to cloud-save your gear &amp; post to the Leaderboard!</div>
                   <div id="accountBadgeShowcase" style="display:none; margin-top:8px;">
                     <span style="display:inline-block; background:#14532d; border:2px solid #facc15; color:#fef08a; font-size:11px; font-weight:900; padding:3px 10px; letter-spacing:0.6px;">
-                      <span class="emoji-color">🏅</span> PARKOUR MASTER
+                      [*] PARKOUR MASTER
                     </span>
                   </div>
 
@@ -419,7 +415,7 @@
 
                   <!-- Logged-in Controls (Hidden until signed in) -->
                   <div id="loggedInWrap" style="display:none; margin-top:10px; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <button class="mini-btn" id="syncScoreBtn"><span class="emoji-color">☁️</span> SYNC SAVE &amp; SCORE</button>
+                    <button class="mini-btn" id="syncScoreBtn">SYNC SAVE &amp; SCORE</button>
                     <button class="mini-btn secondary" id="signOutBtn" style="background:#991b1b; border-color:#f87171;">LOG OUT</button>
                   </div>
                 </div>
@@ -427,8 +423,9 @@
 
               <!-- Leaderboard Sub-Tabs -->
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <button class="mini-btn lb-subtab" data-lbmode="progress"><span class="emoji-color">⛰️</span> TOP MINERS (ZONE &amp; LEVEL)</button>
-                <button class="mini-btn secondary lb-subtab" data-lbmode="daily"><span class="emoji-color">📋</span> DAILY CHALLENGES COMPLETED</button>
+                <button class="mini-btn lb-subtab" data-lbmode="progress">TOP MINERS (ZONE &amp; LEVEL)</button>
+                <button class="mini-btn secondary lb-subtab" data-lbmode="daily">DAILY CHALLENGES COMPLETED</button>
+                <button class="mini-btn secondary lb-subtab" data-lbmode="gems">TOP GEM CHISELERS</button>
               </div>
 
               <!-- Rankings Table -->
@@ -509,10 +506,11 @@
     </div>
   </div>
 
- <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="script.js?v=12"></script>
-  <script src="parkour.js?v=9"></script>
+  <script src="script.js?v=8"></script>
+  <script src="parkour.js?v=6"></script>
+  <script src="gem-workshop.js?v=1"></script>
 </body>
 </html>
