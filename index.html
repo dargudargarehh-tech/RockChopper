@@ -550,7 +550,7 @@
           </div>
         </div>
 
-        <!-- TAB 8: MULTIPLAYER ROOMS (ACCOUNT-BASED) -->
+       <!-- TAB 8: MULTIPLAYER ROOMS (ACCOUNT-BASED) -->
         <div id="multiplayerTab" class="tab-panel">
           <div class="npc-screen">
             <div class="npc-card-wrap">
@@ -560,20 +560,48 @@
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">CREATE OR JOIN LIVE QUARRY ROOMS WITH YOUR MINER ACCOUNT</div>
                   <div class="npc-speech" id="mpStatusMsg">Log in on the Leaderboard tab first to create or join a Multiplayer Room!</div>
 
-                  <div id="mpLobbyControls" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                    <button class="mini-btn" id="mpCreateRoomBtn">CREATE ROOM</button>
-                    <input id="mpRoomCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px; text-transform:uppercase; width:120px;" />
-                    <button class="mini-btn secondary" id="mpJoinRoomBtn">JOIN ROOM</button>
-                    <button class="mini-btn secondary" id="mpLeaveRoomBtn" style="display:none; background:#991b1b; border-color:#f87171;">LEAVE ROOM</button>
+                  <!-- Create & Join Controls -->
+                  <div id="mpLobbyControls" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                      <input id="mpRoomNameInput" type="text" maxlength="48" placeholder="Room Name (e.g. Crystal Grind)" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px; width:210px;" />
+                      <select id="mpMaxPlayersSelect" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px;">
+                        <option value="2">2 Players</option>
+                        <option value="4" selected>4 Players</option>
+                        <option value="6">6 Players</option>
+                        <option value="8">8 Players</option>
+                      </select>
+                      <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#fde68a; font-weight:800; cursor:pointer;">
+                        <input id="mpIsPublicCheck" type="checkbox" checked /> Public Room
+                      </label>
+                      <button class="mini-btn" id="mpCreateRoomBtn">CREATE ROOM</button>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                      <input id="mpRoomCodeInput" type="text" maxlength="6" placeholder="6-CHAR CODE" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px; text-transform:uppercase; width:130px;" />
+                      <button class="mini-btn secondary" id="mpJoinRoomBtn">JOIN BY CODE</button>
+                      <button class="mini-btn secondary" id="mpRefreshRoomsBtn">REFRESH PUBLIC ROOMS</button>
+                      <button class="mini-btn secondary" id="mpLeaveRoomBtn" style="display:none; background:#991b1b; border-color:#f87171;">LEAVE ROOM</button>
+                    </div>
                   </div>
                 </div>
               </div>
 
+              <!-- Public Rooms Browser (Shown when not in a room) -->
+              <div id="mpPublicRoomsCard" style="background:#1b2820; border:3px solid #3f5747; padding:12px; margin-bottom:10px;">
+                <div style="font-weight:900; color:#38bdf8; font-size:13px; margin-bottom:8px;">OPEN PUBLIC QUARRY ROOMS</div>
+                <div id="mpPublicRoomsList" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:8px; font-size:12px; color:#9ca3af;">
+                  Log in to browse active public rooms...
+                </div>
+              </div>
+
+              <!-- Active Room Roster -->
               <div id="mpActiveRoomCard" style="display:none; background:#1b2820; border:3px solid #3f5747; padding:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                   <div>
-                    <span style="font-weight:900; color:#fbbf24; font-size:14px;">ACTIVE ROOM: </span>
-                    <span id="mpCurrentRoomCode" style="background:#0c120e; border:2px solid #4ade80; color:#4ade80; font-weight:900; padding:2px 10px; letter-spacing:1.5px;">-----</span>
+                    <span id="mpCurrentRoomName" style="font-weight:900; color:#fde68a; font-size:14px;">Multiplayer</span>
+                    <span id="mpCurrentRoomMeta" style="font-size:11px; color:#9ca3af; margin-left:6px;">(Public • 1/4)</span><br>
+                    <span style="font-weight:900; color:#fbbf24; font-size:12px;">CODE: </span>
+                    <span id="mpCurrentRoomCode" style="background:#0c120e; border:2px solid #4ade80; color:#4ade80; font-weight:900; padding:2px 10px; letter-spacing:1.5px;">------</span>
                   </div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button class="mini-btn secondary" id="mpCopyCodeBtn">COPY CODE</button>
@@ -597,7 +625,6 @@
             </div>
           </div>
         </div>
-      </div>
 
       <!-- RIGHT PIXEL SIDEBAR -->
       <div class="side-stack">
@@ -688,6 +715,6 @@
   <script src="script.js?v=8"></script>
   <script src="parkour.js?v=6"></script>
   <script src="gem-workshop.js?v=9"></script>
-  <script src="multiplayer.js?v=2"></script>
+  <script src="multiplayer.js?v=3"></script>
 </body>
 </html>
