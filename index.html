@@ -635,18 +635,24 @@
     </div>
   </div>
 
-  <!-- END-OF-BODY LAYOUT LOCK: Keeps sidebar pinned right even if style.css or scripts override -->
+  <!-- END-OF-BODY LAYOUT LOCK: Sidebar pinned right & pushed as high as possible -->
   <style id="force-side-by-side-layout">
+    body #rock-chopper-game .top-bar {
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+      margin-bottom: 0 !important;
+    }
+
     body #rock-chopper-game .main-layout {
       display: grid !important;
       grid-template-columns: minmax(0, 1fr) 280px !important;
       grid-template-rows: auto !important;
-      gap: 12px !important;
+      gap: 10px !important;
       align-items: start !important;
       width: 100% !important;
       max-width: 1440px !important;
       margin: 0 auto !important;
-      padding: 10px 12px !important;
+      padding: 2px 12px 10px 12px !important;
       flex: 1 !important;
     }
 
@@ -656,6 +662,8 @@
       width: 100% !important;
       min-width: 0 !important;
       float: none !important;
+      margin-top: 0 !important;
+      padding-top: 0 !important;
     }
 
     body #rock-chopper-game .main-layout > .side-stack {
@@ -666,10 +674,18 @@
       max-width: 280px !important;
       float: none !important;
       position: sticky !important;
-      top: 10px !important;
+      top: 4px !important;
+      margin-top: -6px !important;
+      padding-top: 4px !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 8px !important;
+      gap: 5px !important;
+      align-self: start !important;
+    }
+
+    body #rock-chopper-game .main-layout > .side-stack .combat-log {
+      max-height: 150px !important;
+      overflow-y: auto !important;
     }
 
     @media (max-width: 640px) {
@@ -684,6 +700,7 @@
         min-width: 0 !important;
         max-width: 100% !important;
         position: static !important;
+        margin-top: 0 !important;
       }
     }
   </style>
@@ -714,6 +731,30 @@
         }
         return null;
       };
+    })();
+
+    (function enforceSideBySide() {
+      const fix = () => {
+        const layout = document.querySelector(".main-layout");
+        const center = document.querySelector(".center-stage");
+        const side = document.querySelector(".side-stack");
+        if (!layout || !center || !side || window.innerWidth <= 640) return;
+        layout.style.setProperty("display", "grid", "important");
+        layout.style.setProperty("grid-template-columns", "minmax(0, 1fr) 280px", "important");
+        layout.style.setProperty("align-items", "start", "important");
+        center.style.setProperty("grid-column", "1", "important");
+        side.style.setProperty("grid-column", "2", "important");
+        side.style.setProperty("width", "280px", "important");
+        side.style.setProperty("margin-top", "-6px", "important");
+        side.style.setProperty("padding-top", "4px", "important");
+      };
+      fix();
+      window.addEventListener("resize", fix);
+      new MutationObserver(fix).observe(document.body, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["style", "class"]
+      });
     })();
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
