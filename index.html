@@ -120,15 +120,49 @@
       box-shadow: 0 0 22px rgba(250, 204, 21, 0.45) !important;
     }
 
+    #titleScreen .patch-notes-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(640px, 92vw);
+      background: rgba(10, 14, 22, 0.88);
+      border: 2px solid #4a6352;
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      backdrop-filter: blur(4px);
+      z-index: 6;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    #titleScreen .patch-notes-banner a {
+      color: #fbbf24;
+      text-decoration: underline;
+      font-weight: 900;
+    }
+
+    #titleScreen .patch-notes-banner a:hover {
+      color: #fde68a;
+    }
+
     @media (max-width: 640px) {
       :root {
-        --char-grid-top: 50%;
-        --enter-btn-top: 82%;
+        --char-grid-top: 48%;
+        --enter-btn-top: 78%;
         --enter-btn-height: 54px;
       }
       #titleScreen .char-grid {
         grid-template-columns: 1fr;
         gap: 6px;
+      }
+      #titleScreen .patch-notes-banner {
+        bottom: 10px;
+        font-size: 11px;
+        padding: 6px 10px;
       }
     }
   </style>
@@ -170,6 +204,10 @@
       </div>
 
       <button class="start-btn" id="startGameBtn" aria-label="Enter Smashcenter">ENTER SMASHCENTER</button>
+
+      <div class="patch-notes-banner">
+        PATCH NOTES: Open the <a href="https://github.com/dargudargarehh-tech/RockChopper/tree/main" target="_blank" rel="noopener noreferrer">RockChopper GitHub Repository</a> for information on patches
+      </div>
     </div>
 
     <!-- PIXEL HUD & TOOLBAR -->
@@ -198,6 +236,7 @@
         <div class="pill hp">HP <span id="hpText">110/110</span></div>
         <div class="pill gold"><span id="goldText">0</span>G</div>
         <div class="pill">ZONE <span id="floorText">1</span></div>
+        <button class="top-btn" id="toggleSfxBtn">SFX: ON</button>
         <button class="top-btn" id="toggleTouchBtn">Touch: ON</button>
         <button class="top-btn" id="switchCharBtn">Miner</button>
       </div>
@@ -769,7 +808,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="script.js?v=10"></script>
   <script src="parkour.js?v=6"></script>
-  <script src="gem-workshop.js?v=9"></script>
+  <script src="gem-workshop.js?v=10"></script>
   <script src="multiplayer.js?v=3"></script>
+  <script src="sfx.js?v=1"></script>
 </body>
 </html>
