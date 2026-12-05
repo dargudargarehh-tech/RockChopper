@@ -194,7 +194,7 @@
 
   function getGold() {
     const el = document.getElementById("goldText");
-    return el ? parseInt(el.textContent.replace(/[^\d]/g, ""), 10) || 0 : 0;
+    return el ? parseInt(String(el.textContent || "").replace(/[^\d]/g, ""), 10) || 0 : 0;
   }
 
   function spendGold(amount) {
@@ -298,7 +298,7 @@
   }
 
   function canRustyNailBreakTarget(targetText) {
-    const t = (targetText || "").toLowerCase();
+    const t = String(targetText || "").toLowerCase();
     const isGemRock = /gem|rare|epic|mythic|exotic|secret|divine|galactic|glitched|apex|crystal/i.test(t);
     const isSmallerRock = /common|uncommon|small|pebble|stone|iron/i.test(t) && !/boss|giant|mega|colossal|titan/i.test(t);
     return { allowed: isGemRock || isSmallerRock, isGemRock, isSmallerRock };
@@ -337,7 +337,7 @@
     }
 
     const ores = getOreCounts();
-    const targetText = (document.getElementById("targetRockInfo")?.textContent || "").toLowerCase();
+    const targetText = String(document.getElementById("targetRockInfo")?.textContent || "").toLowerCase();
     const nearGemRock = /rare|epic|mythic|exotic|secret|divine|galactic|glitched|apex|gem|crystal/i.test(targetText);
 
     if (!nearGemRock && ores.gems <= 0) {
@@ -814,7 +814,7 @@
             : (val.bestGemTierIdx ?? -1);
 
           const tierObj = bestIdx >= 0 && CHISELED_GEM_TIERS[bestIdx] ? CHISELED_GEM_TIERS[bestIdx] : null;
-          const displayTag = val.minerTag || (val.username ? `[${val.username.toUpperCase()}]` : "[MINER]");
+          const displayTag = val.minerTag || (val.username ? `[${String(val.username).toUpperCase()}]` : "[MINER]");
 
           list.push({
             tag: displayTag,
@@ -930,8 +930,9 @@
     window.addEventListener(
       "keydown",
       (e) => {
-        if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
-        if (e.key.toLowerCase() === "q" && gwState.workshopLevel >= 1) {
+        if (!e || ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        const keyLower = typeof e.key === "string" ? e.key.toLowerCase() : "";
+        if (keyLower === "q" && gwState.workshopLevel >= 1) {
           switchActiveTool();
           return;
         }
