@@ -189,8 +189,7 @@
           <button class="tab-btn" data-tab="petsTab">Pets<span id="tabEggCount" style="display:none;">0</span></button>
           <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
           <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
-          <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
-       <button class="tab-btn" data-tab="multiplayerTab" style="display:none;"></button>
+          <button class="tab-btn" data-tab="multiplayerTab" style="display:none !important; visibility:hidden; pointer-events:none;" hidden></button>
         </div>
       </div>
 
@@ -450,15 +449,15 @@
             <div class="npc-card-wrap">
               <div class="npc-header">
                 <div style="flex:1;">
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER PILLAR</div>
+                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER ONLINE LEADERBOARD</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">GLOBAL ONLINE ACCOUNT RANKINGS, DAILY CHALLENGES &amp; CLOUD SAVES</div>
-                  <div class="npc-speech" id="authStatusMsg">Create a Smashcenter Pillar Account or log in to cloud-save your gear &amp; post to the Leaderboard!</div>
+                  <div class="npc-speech" id="authStatusMsg">Create a Miner Account or log in to cloud-save your gear &amp; post to the Leaderboard!</div>
                   <div id="accountBadgeShowcase" style="display:none; margin-top:8px;">
                     <span style="display:inline-block; background:#14532d; border:2px solid #facc15; color:#fef08a; font-size:11px; font-weight:900; padding:3px 10px; letter-spacing:0.6px;">
                       [*] PARKOUR MASTER
                     </span>
                   </div>
-                  <div id="multiplayerTab" class="tab-panel" style="display:none;"></div>
+
                   <!-- Account Form (Shown when logged out) -->
                   <div id="authFormWrap" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
                     <input id="authUsername" type="text" maxlength="16" placeholder="Username" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px;" />
@@ -503,6 +502,9 @@
             </div>
           </div>
         </div>
+
+        <!-- Hidden tab stub so script.js tab switcher never hits null -->
+        <div id="multiplayerTab" class="tab-panel" style="display:none !important;" hidden></div>
       </div>
 
       <!-- RIGHT PIXEL SIDEBAR -->
@@ -511,12 +513,6 @@
         <div style="background:#0c120e; border:2px solid #34493b; padding:6px 8px; font-size:12px; font-weight:900;">
           Tool: <span id="equippedPickLabel" style="color:#fde68a;">Wood Pickaxe</span><br>
           Pet: <span id="sidePetLabel" style="color:#4ade80;">None</span>
-       <!-- Hidden stubs so script.js:3200 event listeners attach cleanly -->
-        <div style="display:none;">
-          <button id="manualSaveBtn"></button>
-          <button id="resetSaveBtn"></button>
-          <div id="combatLog"></div>
-        </div>
         </div>
         <div class="inv-row">
           <div>STN<br><span id="invStone">0</span></div>
@@ -629,6 +625,13 @@
             </div>
           </div>
         </div>
+
+        <!-- Hidden stubs so script.js:3200 event listeners attach cleanly -->
+        <div style="display:none !important;" hidden>
+          <button id="manualSaveBtn"></button>
+          <button id="resetSaveBtn"></button>
+          <div id="combatLog"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -639,6 +642,17 @@
       padding-top: 6px !important;
       padding-bottom: 6px !important;
       margin-bottom: 0 !important;
+    }
+
+    body #rock-chopper-game .toolbar-tabs .tab-btn[data-tab="multiplayerTab"] {
+      display: none !important;
+      visibility: hidden !important;
+      width: 0 !important;
+      height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      overflow: hidden !important;
     }
 
     body #rock-chopper-game .main-layout {
