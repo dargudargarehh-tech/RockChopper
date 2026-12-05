@@ -567,6 +567,19 @@
 
   // Quarry Pets Catalog
   const PET_CATALOG = {
+    diggy: {
+      id: "diggy",
+      name: "Diggy",
+      rarity: "Starter",
+      color: "#e2e8f0",
+      specialSource: "STARTER COMPANION",
+      desc: "A tiny, cloudy, parallelogram-shaped piece of calcite! Obtained automatically at the start. Adds +3 ATK, +15 Max HP, +0.35 Speed & +15% Gold.",
+      hatchWeight: 0,
+      atkBonus: 3,
+      hpBonus: 15,
+      speedBonus: 0.35,
+      lootBonus: 0.15
+    },
     potato_rock: {
       id: "potato_rock",
       name: "Potato Rock",
@@ -687,8 +700,8 @@
     nextXp: 30,
     gold: 0,
     floor: 1,
-    maxHp: 110,
-    hp: 110,
+    maxHp: 125,
+    hp: 125,
     bonusHp: 0,
     bonusSpeed: 0,
     stone: 0,
@@ -726,6 +739,7 @@
     },
     drillTimer: 0,
     ownedPets: {
+      diggy: 1,
       potato_rock: 0,
       chungo: 0,
       slab: 0,
@@ -733,7 +747,7 @@
       parkour_chikorita: 0,
       pyre_drake: 0
     },
-    equippedPet: null,
+    equippedPet: "diggy",
     armorCost: 25,
     bootsCost: 30,
     touchVisible: true,
@@ -995,15 +1009,23 @@
         }
       }
 
-      state.ownedPets = { potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
+      state.ownedPets = { diggy: 1, potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
       if (data.ownedPets && typeof data.ownedPets === "object") {
         for (const k of Object.keys(state.ownedPets)) {
           if (typeof data.ownedPets[k] === "number") state.ownedPets[k] = Math.max(0, data.ownedPets[k]);
         }
       }
+      // Diggy is always obtained automatically at the start
+      state.ownedPets.diggy = Math.max(1, state.ownedPets.diggy || 0);
+
       if (data.equippedPet && PET_CATALOG[data.equippedPet] && state.ownedPets[data.equippedPet] > 0) {
         state.equippedPet = data.equippedPet;
+      } else if (data.equippedPet === null) {
+        state.equippedPet = null;
+      } else {
+        state.equippedPet = "diggy";
       }
+
       if (typeof data.armorCost === "number") state.armorCost = Math.max(25, data.armorCost);
       if (typeof data.bootsCost === "number") state.bootsCost = Math.max(30, data.bootsCost);
       if (typeof data.touchVisible === "boolean") state.touchVisible = data.touchVisible;
@@ -1049,13 +1071,13 @@
     state.boss = null;
     state.blueprints = { refinery: false, drill: false, incubator: false, beacon: false, parkour: false };
     state.addons = { refinery: 0, drill: 0, incubator: 0, beacon: 0, parkour: 0 };
-    state.ownedPets = { potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
-    state.equippedPet = null;
+    state.ownedPets = { diggy: 1, potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
+    state.equippedPet = "diggy";
     state.armorCost = 25;
     state.bootsCost = 30;
     applyCharacterStats(true);
     generateFloor();
-    addLog("Save data reset to fresh game.");
+    addLog("Save data reset to fresh game (Diggy joined your team!).");
   }
 
   function getActiveChar() {
@@ -2581,7 +2603,32 @@
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.fillRect(-9, 8 - bob, 18, 4);
 
-    if (pet.id === "potato_rock") {
+    if (pet.id === "diggy") {
+      // Tiny, cloudy, parallelogram-shaped piece of calcite
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(-4, -6, 10, 2);
+      ctx.fillRect(-5, -4, 10, 3);
+      ctx.fillRect(-6, -1, 10, 3);
+      ctx.fillRect(-7, 2, 10, 2);
+
+      // Cloudy translucent white-gray interior
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(-3, -5, 8, 2);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(-4, -3, 8, 3);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(-5, 0, 8, 2);
+
+      // Cloudy crystal sheen
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-2, -4, 4, 1);
+      ctx.fillRect(-3, -2, 2, 1);
+
+      // Tiny pixel eyes
+      ctx.fillStyle = "#090d0a";
+      ctx.fillRect(-2, -2, 1, 2);
+      ctx.fillRect(1, -2, 1, 2);
+    } else if (pet.id === "potato_rock") {
       ctx.fillStyle = "#78350f";
       ctx.fillRect(-9, -6, 18, 12);
       ctx.fillRect(-7, -8, 14, 16);
@@ -3031,7 +3078,7 @@
     parkour: "\"Buy the Parkour Course Blueprint from Hudson (150G) and build it in the Add-Ons tab! Once built, click Enter Parkour, leap across gaps with Space/CHOP, tag all 3 Checkpoint Flags, and reach the Trophy to win the Parkour Chikorita pet and the PARKOUR MASTER badge!\"",
     bosses: "\"A Quarry Boss spawns automatically on every 3rd Zone (Zones 3, 6, 9…), or you can click Summon Boss for 15 Stone! Watch out for their red slam ring—defeating bosses drops permanent Boss Relics and the Mythic Pyre Drake pet!\"",
     addons: "\"Buy Add-On Blueprints from Hudson with Gold, then switch to the Add-Ons tab to craft and upgrade them with Stone, Iron, and Gems! Each built Add-On appears right in your Smashcenter Base Camp!\"",
-    pets: "\"Smashing rocks drops Quarry Eggs for 4 companions (Potato Rock, Chungo, Slab, Grail), defeating Bosses can drop the Mythic Pyre Drake, and beating the Parkour Course unlocks Parkour Chikorita (+14 ATK, +40 HP, +0.85 Speed, +20% Gold)!\"",
+    pets: "\"You start automatically with Diggy (the cloudy parallelogram of calcite)! Smashing rocks also drops Quarry Eggs for 4 companions (Potato Rock, Chungo, Slab, Grail), defeating Bosses can drop the Mythic Pyre Drake, and beating the Parkour Course unlocks Parkour Chikorita!\"",
     rarities: "\"There are 11 rock tiers out here: Common, Uncommon, Rare, Epic, Mythic, Exotic, Secret, Divine, Galactic, Glitched, and Apex Purple! Higher-tier rocks also have a much higher chance to drop Quarry Eggs!\"",
     materials: "\"Visit Hudson's Shop to upgrade your pickaxe material from Wood → Stone → Copper → Iron → Gold → Diamond → Obsidian → Mythril → Voidsteel → Celestial → Apex Purple Pickaxe!\"",
     crew: "\"All-Rounder Neil gets +30% Gold and ores, Xavier swings with extra power and HP to crack bosses and high-tier rocks fast, and Carter sprints across the quarry and Parkour Course with +35% speed!\"",
