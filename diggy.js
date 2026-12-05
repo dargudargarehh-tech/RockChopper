@@ -1,10 +1,12 @@
 (() => {
   const DIGGY_STORAGE_KEY = "rockChopperDiggyCompanion_v1";
+  const CORE_SAVE_KEYS = ["rockChopperSave_v4", "rockChopperSave_v3", "rockChopperSave_v2", "rockChopperSave"];
 
   const DIGGY_PET = {
     id: "diggy_calcite",
     name: "Diggy",
     species: "Cloudy Calcite",
+    rarity: "Starter",
     perk: "+15% Stone & Iron drop chance + Starter Lucky Spark",
     quote: "\"I'm Diggy! Small, cloudy, parallelogram-shaped, and ready to help you smash rocks!\""
   };
@@ -52,15 +54,59 @@
         Object.assign(diggyState, JSON.parse(raw));
       }
     } catch (_) {}
-    // Diggy is always unlocked automatically from the start
     diggyState.unlocked = true;
     saveDiggyState();
+    injectDiggyIntoCoreSave();
   }
 
   function saveDiggyState() {
     try {
       localStorage.setItem(DIGGY_STORAGE_KEY, JSON.stringify(diggyState));
     } catch (_) {}
+  }
+
+  // Automatically registers Diggy inside the main game's save file on startup
+  function injectDiggyIntoCoreSave() {
+    for (const key of CORE_SAVE_KEYS) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const save = JSON.parse(raw);
+        if (!save || typeof save !== "object") continue;
+
+        let changed = false;
+
+        if (Array.isArray(save.unlockedPets) && !save.unlockedPets.includes(DIGGY_PET.id)) {
+          save.unlockedPets.push(DIGGY_PET.id);
+          changed = true;
+        }
+        if (Array.isArray(save.ownedPets) && !save.ownedPets.includes(DIGGY_PET.id)) {
+          save.ownedPets.push(DIGGY_PET.id);
+          changed = true;
+        }
+        if (save.pets && typeof save.pets === "object" && !Array.isArray(save.pets) && !save.pets[DIGGY_PET.id]) {
+          save.pets[DIGGY_PET.id] = true;
+          changed = true;
+        }
+        if (diggyState.equipped && (!save.equippedPet || save.equippedPet === "none")) {
+          save.equippedPet = DIGGY_PET.id;
+          changed = true;
+        }
+
+        if (changed) {
+          localStorage.setItem(key, JSON.stringify(save));
+        }
+        break;
+      } catch (_) {}
+    }
+
+    // If script.js exposes a global pet array or state object, register Diggy there too
+    if (Array.isArray(window.unlockedPets) && !window.unlockedPets.includes(DIGGY_PET.id)) {
+      window.unlockedPets.push(DIGGY_PET.id);
+    }
+    if (window.gameState && Array.isArray(window.gameState.unlockedPets) && !window.gameState.unlockedPets.includes(DIGGY_PET.id)) {
+      window.gameState.unlockedPets.push(DIGGY_PET.id);
+    }
   }
 
   function logDiggyGreeting() {
@@ -74,7 +120,7 @@
     line.style.color = "#e2e8f0";
     line.style.fontWeight = "900";
     line.style.marginTop = "4px";
-    line.textContent = "[*] Diggy (Cloudy Calcite) joined your team automatically!";
+    line.textContent = "[*] Obtained Diggy (Cloudy Calcite) in your Pets tab!";
     log.prepend(line);
   }
 
@@ -103,6 +149,8 @@
       card.id = "diggyStarterPetCard";
       card.style.borderColor = "#cbd5e1";
       grid.prepend(card);
+    } else if (grid.firstElementChild !== card) {
+      grid.prepend(card);
     }
 
     card.innerHTML = `
@@ -112,7 +160,7 @@
         </div>
         <div>
           <div style="font-weight:900; font-size:15px; color:#f8fafc;">
-            DIGGY <span style="font-size:11px; color:#38bdf8;">(STARTER COMPANION)</span>
+            DIGGY <span style="font-size:11px; color:#4ade80;">[OBTAINED • STARTER]</span>
           </div>
           <div style="font-size:12px; color:#cbd5e1; margin-top:3px;">
             <b>Form:</b> Tiny, cloudy parallelogram piece of calcite<br>
@@ -131,13 +179,13 @@
       btn.onclick = () => {
         diggyState.equipped = true;
         saveDiggyState();
+        injectDiggyIntoCoreSave();
         syncDiggyLabels();
         renderDiggyRosterCard();
       };
     }
   }
 
-  // Draw Diggy floating gently beside the miner on the Quarry canvas
   function installDiggyCanvasRenderer() {
     const canvas = document.getElementById("mineCanvas");
     if (!canvas) return;
@@ -153,12 +201,11 @@
       const py = Math.round(y + bob);
 
       ctx.save();
-      // Subtle ground shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
       ctx.fillRect(px - 6, py + 9, 12, 3);
 
-      // Slanted parallelogram calcite body (cloudy white/gray layers)
-      ctx.fillStyle = "#64748b"; // mineral outline
+      // Slanted parallelogram calcite body
+      ctx.fillStyle = "#64748b";
       ctx.fillRect(px - 4, py - 6, 10, 2);
       ctx.fillRect(px - 5, py - 4, 10, 3);
       ctx.fillRect(px - 6, py - 1, 10, 3);
@@ -172,7 +219,7 @@
       ctx.fillStyle = "#cbd5e1";
       ctx.fillRect(px - 5, py, 8, 2);
 
-      // Cloudy crystal sheen
+      // Cloudy highlights
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(px - 2, py - 4, 4, 1);
       ctx.fillRect(px - 3, py - 2, 2, 1);
@@ -182,7 +229,7 @@
       ctx.fillRect(px - 2, py - 2, 1, 2);
       ctx.fillRect(px + 1, py - 2, 1, 2);
 
-      // Name tag above Diggy
+      // Name tag
       ctx.font = "bold 9px monospace";
       ctx.textAlign = "center";
       ctx.fillStyle = "#f8fafc";
@@ -196,7 +243,6 @@
         bobTick += 0.08;
         const bob = Math.sin(bobTick) * 2.2;
 
-        // Track player position if exposed by script.js, otherwise orbit center quarry
         const p = window.player || window.gameState?.player;
         const targetX = p && typeof p.x === "number" ? p.x - 24 : 372;
         const targetY = p && typeof p.y === "number" ? p.y + 8 : 258;
@@ -218,8 +264,20 @@
     renderDiggyRosterCard();
     installDiggyCanvasRenderer();
 
+    // Watch #petRosterGrid so if script.js re-renders the Pets tab, Diggy stays pinned at the top
+    const rosterGrid = document.getElementById("petRosterGrid");
+    if (rosterGrid) {
+      new MutationObserver(() => {
+        if (!document.getElementById("diggyStarterPetCard")) {
+          renderDiggyRosterCard();
+        }
+      }).observe(rosterGrid, { childList: true });
+    }
+
     document.getElementById("startGameBtn")?.addEventListener("click", () => {
+      injectDiggyIntoCoreSave();
       syncDiggyLabels();
+      renderDiggyRosterCard();
       logDiggyGreeting();
     });
 
@@ -231,12 +289,15 @@
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        injectDiggyIntoCoreSave();
         syncDiggyLabels();
         renderDiggyRosterCard();
       });
     });
 
-    setInterval(syncDiggyLabels, 1000);
+    setInterval(() => {
+      syncDiggyLabels();
+    }, 1000);
   });
 
   window.rockChopperDiggy = {
@@ -245,6 +306,7 @@
     equip: () => {
       diggyState.equipped = true;
       saveDiggyState();
+      injectDiggyIntoCoreSave();
       syncDiggyLabels();
       renderDiggyRosterCard();
     }
