@@ -189,6 +189,8 @@
           <button class="tab-btn" data-tab="petsTab">Pets<span id="tabEggCount" style="display:none;">0</span></button>
           <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
           <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
+          <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
+       <button class="tab-btn" data-tab="multiplayerTab" style="display:none;"></button>
         </div>
       </div>
 
@@ -448,15 +450,15 @@
             <div class="npc-card-wrap">
               <div class="npc-header">
                 <div style="flex:1;">
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER ONLINE LEADERBOARD</div>
+                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER PILLAR</div>
                   <div style="font-size:11px; color:#9ca3af; font-weight:800;">GLOBAL ONLINE ACCOUNT RANKINGS, DAILY CHALLENGES &amp; CLOUD SAVES</div>
-                  <div class="npc-speech" id="authStatusMsg">Create a Miner Account or log in to cloud-save your gear &amp; post to the Leaderboard!</div>
+                  <div class="npc-speech" id="authStatusMsg">Create a Smashcenter Pillar Account or log in to cloud-save your gear &amp; post to the Leaderboard!</div>
                   <div id="accountBadgeShowcase" style="display:none; margin-top:8px;">
                     <span style="display:inline-block; background:#14532d; border:2px solid #facc15; color:#fef08a; font-size:11px; font-weight:900; padding:3px 10px; letter-spacing:0.6px;">
                       [*] PARKOUR MASTER
                     </span>
                   </div>
-
+                  <div id="multiplayerTab" class="tab-panel" style="display:none;"></div>
                   <!-- Account Form (Shown when logged out) -->
                   <div id="authFormWrap" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
                     <input id="authUsername" type="text" maxlength="16" placeholder="Username" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px;" />
