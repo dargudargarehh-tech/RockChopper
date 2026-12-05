@@ -189,7 +189,6 @@
           <button class="tab-btn" data-tab="petsTab">Pets<span id="tabEggCount" style="display:none;">0</span></button>
           <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
           <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
-          <button class="tab-btn" data-tab="multiplayerTab">Multiplayer</button>
         </div>
       </div>
 
@@ -502,82 +501,6 @@
             </div>
           </div>
         </div>
-
-        <!-- TAB 8: MULTIPLAYER ROOMS (ACCOUNT-BASED) -->
-        <div id="multiplayerTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div style="flex:1;">
-                  <div style="font-size:20px; font-weight:900; color:#4ade80;">SMASHCENTER MULTIPLAYER ROOMS</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">CREATE OR JOIN LIVE QUARRY ROOMS WITH YOUR MINER ACCOUNT</div>
-                  <div class="npc-speech" id="mpStatusMsg">Log in on the Leaderboard tab first to create or join a Multiplayer Room!</div>
-
-                  <!-- Create & Join Controls -->
-                  <div id="mpLobbyControls" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                      <input id="mpRoomNameInput" type="text" maxlength="48" placeholder="Room Name (e.g. Crystal Grind)" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px; width:210px;" />
-                      <select id="mpMaxPlayersSelect" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px;">
-                        <option value="2">2 Players</option>
-                        <option value="4" selected>4 Players</option>
-                        <option value="6">6 Players</option>
-                        <option value="8">8 Players</option>
-                      </select>
-                      <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#fde68a; font-weight:800; cursor:pointer;">
-                        <input id="mpIsPublicCheck" type="checkbox" checked /> Public Room
-                      </label>
-                      <button class="mini-btn" id="mpCreateRoomBtn">CREATE ROOM</button>
-                    </div>
-
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                      <input id="mpRoomCodeInput" type="text" maxlength="6" placeholder="6-CHAR CODE" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px; text-transform:uppercase; width:130px;" />
-                      <button class="mini-btn secondary" id="mpJoinRoomBtn">JOIN BY CODE</button>
-                      <button class="mini-btn secondary" id="mpRefreshRoomsBtn">REFRESH PUBLIC ROOMS</button>
-                      <button class="mini-btn secondary" id="mpLeaveRoomBtn" style="display:none; background:#991b1b; border-color:#f87171;">LEAVE ROOM</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Public Rooms Browser (Shown when not in a room) -->
-              <div id="mpPublicRoomsCard" style="background:#1b2820; border:3px solid #3f5747; padding:12px; margin-bottom:10px;">
-                <div style="font-weight:900; color:#38bdf8; font-size:13px; margin-bottom:8px;">OPEN PUBLIC QUARRY ROOMS</div>
-                <div id="mpPublicRoomsList" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:8px; font-size:12px; color:#9ca3af;">
-                  Log in to browse active public rooms...
-                </div>
-              </div>
-
-              <!-- Active Room Roster -->
-              <div id="mpActiveRoomCard" style="display:none; background:#1b2820; border:3px solid #3f5747; padding:12px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                  <div>
-                    <span id="mpCurrentRoomName" style="font-weight:900; color:#fde68a; font-size:14px;">Multiplayer</span>
-                    <span id="mpCurrentRoomMeta" style="font-size:11px; color:#9ca3af; margin-left:6px;">(Public • 1/4)</span><br>
-                    <span style="font-weight:900; color:#fbbf24; font-size:12px;">CODE: </span>
-                    <span id="mpCurrentRoomCode" style="background:#0c120e; border:2px solid #4ade80; color:#4ade80; font-weight:900; padding:2px 10px; letter-spacing:1.5px;">------</span>
-                  </div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="mini-btn secondary" id="mpCopyCodeBtn">COPY CODE</button>
-                    <button class="mini-btn secondary" id="mpDeleteRoomBtn" style="display:none; background:#991b1b; border-color:#f87171; color:#ffffff;">DELETE ROOM</button>
-                  </div>
-                </div>
-
-                <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-                  <thead>
-                    <tr style="border-bottom:2px solid #3f5747; color:#38bdf8;">
-                      <th style="padding:8px;">MINER</th>
-                      <th style="padding:8px;">CLASS</th>
-                      <th style="padding:8px;">ZONE</th>
-                      <th style="padding:8px;">LEVEL</th>
-                      <th style="padding:8px;">EQUIPPED TOOL</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mpPlayersBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- RIGHT PIXEL SIDEBAR -->
@@ -623,14 +546,81 @@
           <b>TARGET:</b> <span id="targetRockInfo">Walk near a rock</span>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:900; color:#9ca3af; font-size:12px;">QUARRY LOG</span>
-          <div style="display:flex; gap:4px;">
-            <button class="mini-btn" id="manualSaveBtn" style="padding:3px 7px; font-size:10px;">Save</button>
-            <button class="mini-btn secondary" id="resetSaveBtn" style="padding:3px 7px; font-size:10px; background:#991b1b; border-color:#f87171;">Reset</button>
+        <!-- MULTIPLAYER WORLD PANEL (REPLACES QUARRY LOG & SAVE/RESET) -->
+        <div id="mpSidebarPanel" style="background:#152019; border:2px solid #3f5747; padding:8px; display:flex; flex-direction:column; gap:6px; margin-top:2px;">
+          <div style="font-weight:900; color:#4ade80; font-size:12px; letter-spacing:0.4px;">MULTIPLAYER WORLD</div>
+          <div id="mpStatusMsg" style="font-size:10px; color:#cbd5e1; background:#0c120e; border:1px solid #34493b; padding:5px 6px; line-height:1.3;">
+            Log in on Leaderboard to create or join a world!
+          </div>
+
+          <!-- Create & Join Controls -->
+          <div id="mpLobbyControls" style="display:flex; flex-direction:column; gap:5px;">
+            <input id="mpRoomNameInput" type="text" maxlength="48" placeholder="World Name (e.g. Crystal Grind)" style="width:100%; background:#0c120e; border:2px solid #4a6352; color:#fff; padding:4px 6px; font-family:inherit; font-size:11px;" />
+
+            <div style="display:flex; gap:5px; align-items:center;">
+              <select id="mpMaxPlayersSelect" style="flex:1; background:#0c120e; border:2px solid #4a6352; color:#fff; padding:4px 5px; font-family:inherit; font-size:11px;">
+                <option value="2">2 Players</option>
+                <option value="4" selected>4 Players</option>
+                <option value="6">6 Players</option>
+                <option value="8">8 Players</option>
+              </select>
+              <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#fde68a; font-weight:800; cursor:pointer; white-space:nowrap;">
+                <input id="mpIsPublicCheck" type="checkbox" checked /> Public
+              </label>
+            </div>
+
+            <button class="mini-btn" id="mpCreateRoomBtn" style="width:100%; padding:5px; font-size:11px;">CREATE WORLD</button>
+
+            <div style="display:flex; gap:4px; margin-top:2px;">
+              <input id="mpRoomCodeInput" type="text" maxlength="6" placeholder="6-CHAR CODE" style="flex:1; min-width:0; background:#0c120e; border:2px solid #4a6352; color:#fff; padding:4px 6px; font-family:inherit; font-size:11px; text-transform:uppercase;" />
+              <button class="mini-btn secondary" id="mpJoinRoomBtn" style="padding:4px 8px; font-size:11px;">JOIN</button>
+            </div>
+
+            <div style="display:flex; gap:4px;">
+              <button class="mini-btn secondary" id="mpRefreshRoomsBtn" style="flex:1; padding:4px; font-size:10px;">REFRESH WORLDS</button>
+              <button class="mini-btn secondary" id="mpLeaveRoomBtn" style="display:none; flex:1; padding:4px; font-size:10px; background:#991b1b; border-color:#f87171;">LEAVE WORLD</button>
+            </div>
+          </div>
+
+          <!-- Public Worlds List (Shown when not in a room) -->
+          <div id="mpPublicRoomsCard" style="background:#0c120e; border:2px solid #34493b; padding:6px;">
+            <div style="font-weight:900; color:#38bdf8; font-size:10px; margin-bottom:4px;">OPEN PUBLIC WORLDS</div>
+            <div id="mpPublicRoomsList" style="display:flex; flex-direction:column; gap:5px; max-height:110px; overflow-y:auto; font-size:11px; color:#9ca3af;">
+              Log in to browse public worlds...
+            </div>
+          </div>
+
+          <!-- Active World Roster (Shown when inside a room) -->
+          <div id="mpActiveRoomCard" style="display:none; background:#0c120e; border:2px solid #34493b; padding:6px;">
+            <div style="margin-bottom:6px;">
+              <div id="mpCurrentRoomName" style="font-weight:900; color:#fde68a; font-size:12px;">Multiplayer</div>
+              <div id="mpCurrentRoomMeta" style="font-size:10px; color:#9ca3af;">(Public • 1/4)</div>
+              <div style="margin-top:4px; display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <div>
+                  <span style="font-weight:900; color:#fbbf24; font-size:10px;">CODE: </span>
+                  <span id="mpCurrentRoomCode" style="background:#152019; border:1px solid #4ade80; color:#4ade80; font-weight:900; padding:1px 6px; font-size:11px; letter-spacing:1px;">------</span>
+                </div>
+                <button class="mini-btn secondary" id="mpCopyCodeBtn" style="padding:2px 6px; font-size:10px;">COPY</button>
+              </div>
+              <button class="mini-btn secondary" id="mpDeleteRoomBtn" style="display:none; width:100%; margin-top:5px; padding:3px; font-size:10px; background:#991b1b; border-color:#f87171; color:#ffffff;">DELETE WORLD</button>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
+                <thead>
+                  <tr style="border-bottom:1px solid #3f5747; color:#38bdf8;">
+                    <th style="padding:3px;">MINER</th>
+                    <th style="padding:3px;">CLASS</th>
+                    <th style="padding:3px;">ZN</th>
+                    <th style="padding:3px;">LV</th>
+                    <th style="padding:3px;">TOOL</th>
+                  </tr>
+                </thead>
+                <tbody id="mpPlayersBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <div class="combat-log" id="combatLog">Welcome to the pixel quarry! Progress saves automatically.</div>
       </div>
     </div>
   </div>
@@ -681,11 +671,6 @@
       flex-direction: column !important;
       gap: 5px !important;
       align-self: start !important;
-    }
-
-    body #rock-chopper-game .main-layout > .side-stack .combat-log {
-      max-height: 150px !important;
-      overflow-y: auto !important;
     }
 
     @media (max-width: 640px) {
