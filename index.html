@@ -826,15 +826,50 @@
         attributeFilter: ["style", "class"]
       });
     })();
+
+    (function forceGemWorkshopVisible() {
+      const sync = () => {
+        const btn = document.getElementById("gemWorkshopTabBtn");
+        if (!btn) return;
+
+        const summary = document.getElementById("builtAddonsSummary")?.textContent || "";
+        const gwState = window.rockChopperGemWorkshop?.state;
+        let built = (gwState && gwState.workshopLevel >= 1) || /gem\s*workshop/i.test(summary);
+
+        if (!built) {
+          try {
+            for (let i = 0; i < localStorage.length; i++) {
+              const val = localStorage.getItem(localStorage.key(i)) || "";
+              if (/gemworkshop/i.test(val) && /"level"\s*:\s*[1-9]|:\s*([1-9]\d*|true)/i.test(val)) {
+                built = true;
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (built) {
+          btn.style.setProperty("display", "inline-flex", "important");
+          if (gwState && gwState.workshopLevel < 1) {
+            gwState.workshopLevel = 1;
+            gwState.blueprintOwned = true;
+            window.rockChopperGemWorkshop.refresh?.();
+          }
+        }
+      };
+
+      sync();
+      setInterval(sync, 500);
+    })();
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=11"></script>
   <script src="parkour.js?v=6"></script>
-  <script src="gem-workshop.js?v=11"></script>
+  <script src="gem-workshop.js?v=12"></script>
   <script src="multiplayer.js?v=3"></script>
   <script src="sfx.js?v=1"></script>
-  <script src="mp-avatars.js?v=3"></script>
+  <script src="mp-avatars.js?v=1"></script>
 </body>
 </html>
