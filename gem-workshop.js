@@ -80,6 +80,47 @@
     return `Rusty Nail LV. ${gwState.nailLevel}`;
   }
 
+  // Detect if the Gem Workshop was already bought/built in script.js's save or UI
+  function syncWithCoreAddons() {
+    let detectedBuilt = false;
+    let detectedBlueprint = false;
+
+    const summaryText = document.getElementById("builtAddonsSummary")?.textContent || "";
+    if (/gem\s*workshop/i.test(summaryText)) {
+      detectedBuilt = true;
+      detectedBlueprint = true;
+    }
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || key === STORAGE_KEY) continue;
+        const val = localStorage.getItem(key) || "";
+        if (/"(gemWorkshop|gem_workshop|gemworkshop)"\s*:\s*([1-9]\d*|true)/i.test(val)) {
+          detectedBuilt = true;
+          detectedBlueprint = true;
+        }
+        if (/gemworkshop/i.test(val) && /blueprint/i.test(val)) {
+          detectedBlueprint = true;
+        }
+      }
+    } catch (_) {}
+
+    let changed = false;
+    if (detectedBlueprint && !gwState.blueprintOwned) {
+      gwState.blueprintOwned = true;
+      changed = true;
+    }
+    if (detectedBuilt && gwState.workshopLevel < 1) {
+      gwState.workshopLevel = 1;
+      changed = true;
+    }
+    if (changed) {
+      saveGwState(false);
+    }
+    return changed;
+  }
+
   function loadGwState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -93,6 +134,7 @@
         }
       }
     } catch (_) {}
+    syncWithCoreAddons();
   }
 
   function saveGwState(syncCloud = true) {
@@ -387,6 +429,8 @@
   }
 
   function updateBottomToolbar() {
+    syncWithCoreAddons();
+
     const hud = document.getElementById("activeToolHud");
     const btn = document.getElementById("switchToolBtn");
     const touchLabel = document.getElementById("touchActionLabel");
@@ -896,11 +940,24 @@
     renderGemWorkshopTab();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  let initialized = false;
+  function initGemWorkshop() {
+    if (initialized) return;
+    initialized = true;
+
     loadGwState();
     renderAllGemWorkshopUI();
     setupProspectorPhilAndLeaderboard();
     installHandToolReplacer();
+
+    // Watch for script.js updating Active Base Structures or localStorage
+    setInterval(() => {
+      if (syncWithCoreAddons()) {
+        renderAllGemWorkshopUI();
+      } else {
+        updateBottomToolbar();
+      }
+    }, 1000);
 
     const gwTabBtn = document.getElementById("gemWorkshopTabBtn");
     if (gwTabBtn) {
@@ -968,7 +1025,13 @@
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", renderAllGemWorkshopUI);
     });
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGemWorkshop);
+  } else {
+    initGemWorkshop();
+  }
 
   window.rockChopperGemWorkshop = {
     state: gwState,
