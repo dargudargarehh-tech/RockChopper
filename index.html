@@ -3,814 +3,287 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rock Chopper</title>
-  <link rel="stylesheet" href="style.css?v=2" />
-  <style id="rock-chopper-overrides">
-    :root {
-      --char-grid-top: 52%;
-      --enter-btn-top: 78%;
-      --enter-btn-width: min(360px, 72vw);
-      --enter-btn-height: 64px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #070a10;
-      overflow-x: hidden;
-    }
-
-    #rock-chopper-game {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      width: 100%;
-    }
-
-    #quarryTab {
-      position: relative;
-      width: 100%;
-    }
-
-    #mineCanvas {
-      display: block;
-      width: 100%;
-      height: 540px;
-      max-height: calc(100vh - 145px);
-    }
-
-    #titleScreen {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: #070a10;
-      z-index: 9999;
-    }
-
-    #titleBgImg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      filter: brightness(1) !important;
-      opacity: 1 !important;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .title-vignette {
-      display: none !important;
-    }
-
-    #titleScreen .char-grid {
-      position: absolute;
-      left: 50%;
-      top: var(--char-grid-top);
-      transform: translate(-50%, -50%);
-      width: min(860px, 92vw);
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin: 0;
-      z-index: 5;
-    }
-
-    #titleScreen .char-card {
-      padding: 10px 12px;
-      background: rgba(10, 14, 22, 0.84);
-      backdrop-filter: blur(4px);
-    }
-
-    #titleScreen .char-stats {
-      font-size: 11px;
-      line-height: 1.35;
-    }
-
-    #titleScreen #startGameBtn {
-      position: absolute;
-      left: 50%;
-      top: var(--enter-btn-top);
-      transform: translate(-50%, -50%);
-      width: var(--enter-btn-width);
-      height: var(--enter-btn-height);
-      padding: 0;
-      margin: 0;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      color: transparent !important;
-      font-size: 0 !important;
-      border-radius: 12px;
-      cursor: pointer;
-      z-index: 6;
-      transition: box-shadow 0.15s ease;
-    }
-
-    #titleScreen #startGameBtn:hover {
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.45) !important;
-    }
-
-    #titleScreen .patch-notes-banner {
-      position: absolute;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      width: min(640px, 92vw);
-      background: rgba(10, 14, 22, 0.88);
-      border: 2px solid #4a6352;
-      border-radius: 8px;
-      padding: 8px 14px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #e2e8f0;
-      backdrop-filter: blur(4px);
-      z-index: 6;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-    }
-
-    #titleScreen .patch-notes-banner a {
-      color: #fbbf24;
-      text-decoration: underline;
-      font-weight: 900;
-    }
-
-    #titleScreen .patch-notes-banner a:hover {
-      color: #fde68a;
-    }
-
-    @media (max-width: 640px) {
-      :root {
-        --char-grid-top: 48%;
-        --enter-btn-top: 78%;
-        --enter-btn-height: 54px;
-      }
-      #titleScreen .char-grid {
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-      #titleScreen .patch-notes-banner {
-        bottom: 10px;
-        font-size: 11px;
-        padding: 6px 10px;
-      }
-    }
-  </style>
+  <title>Rock Chopper — Smashcenter Quarry</title>
+  <!-- Prevents browser favicon.ico 404 console error -->
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="rock-chopper-game">
-    <!-- TITLE SCREEN -->
-    <div id="titleScreen">
-      <img id="titleBgImg" src="https://i.postimg.cc/c4P8hzbZ/Rock-Chopper-Crystal-Mine-Adventure.png" alt="Rock Chopper Crystal Mine Adventure" />
-      <div class="title-vignette"></div>
+    <!-- TOP BAR -->
+    <header id="topBar" class="top-bar">
+      <div class="brand-title">
+        <span>⛏️ ROCK CHOPPER</span>
+        <span id="activeMinerBadge" class="badge">[NEIL]</span>
+        <span id="topAccountStatus" class="badge">[Guest]</span>
+      </div>
+      <div class="top-actions">
+        <button id="topParkourBtn" class="mini-btn" style="display:none; border-color:#a3e635; color:#ecfccb;">Parkour</button>
+        <button id="toggleTouchBtn" class="mini-btn">Touch: ON</button>
+        <button id="saveBtn" class="mini-btn">Save</button>
+        <button id="switchCharBtn" class="mini-btn">Switch Character</button>
+        <button id="resetBtn" class="mini-btn danger">Reset</button>
+      </div>
+    </header>
+
+    <!-- CHARACTER SELECT SCREEN -->
+    <section id="characterSelect" class="char-select-screen">
+      <h2>Choose Your Smashcenter Miner</h2>
+      <p class="subtitle">Smash boulders, defeat Quarry Bosses, hatch pets, and unlock the secrets of Smashcenter!</p>
 
       <div class="char-grid">
         <div class="char-card selected" data-char="neil">
-          <div class="char-name">Neil</div>
-          <div class="char-role">All-Rounder</div>
-          <div class="char-stats">
-            110 HP &nbsp;|&nbsp; 6 ATK &nbsp;|&nbsp; Normal Speed<br>
-            <b>Perk:</b> +30% Gold &amp; extra ore drops from rare rocks
-          </div>
+          <div class="char-avatar">🧒🏽</div>
+          <h3>Neil</h3>
+          <p class="char-role" style="color:#facc15;">The Chosen All-Rounder</p>
+          <ul>
+            <li>HP: 110 • ATK: 6 • SPD: 3.4</li>
+            <li>Loot Multiplier: 1.30x</li>
+            <li style="color:#fde047;">★ Zone 10+ Exclusive Final Boss &amp; Golden Form</li>
+          </ul>
         </div>
 
         <div class="char-card" data-char="xavier">
-          <div class="char-name">Xavier</div>
-          <div class="char-role">Heavy Crusher</div>
-          <div class="char-stats">
-            145 HP &nbsp;|&nbsp; 9 ATK &nbsp;|&nbsp; Steady Speed<br>
-            <b>Perk:</b> Crushes Galactic, Glitched &amp; Apex boulders faster
-          </div>
+          <div class="char-avatar">🧑🏾‍🎤</div>
+          <h3>Xavier</h3>
+          <p class="char-role" style="color:#38bdf8;">Heavy Tank Smasher</p>
+          <ul>
+            <li>HP: 145 • ATK: 9 • SPD: 3.1</li>
+            <li>Loot Multiplier: 1.00x</li>
+            <li>High base power &amp; durability</li>
+          </ul>
         </div>
 
         <div class="char-card" data-char="carter">
-          <div class="char-name">Carter</div>
-          <div class="char-role">Trailblazer Scout</div>
-          <div class="char-stats">
-            95 HP &nbsp;|&nbsp; 6 ATK &nbsp;|&nbsp; Fast Speed<br>
-            <b>Perk:</b> +35% Move Speed across the quarry &amp; parkour course
-          </div>
+          <div class="char-avatar">👱🏻‍♂️</div>
+          <h3>Carter</h3>
+          <p class="char-role" style="color:#a3e635;">Swift Quarry Runner</p>
+          <ul>
+            <li>HP: 95 • ATK: 6 • SPD: 4.5</li>
+            <li>Loot Multiplier: 1.10x</li>
+            <li>Fastest base movement &amp; parkour agility</li>
+          </ul>
         </div>
       </div>
 
-      <button class="start-btn" id="startGameBtn" aria-label="Enter Smashcenter">ENTER SMASHCENTER</button>
+      <button id="startBtn" class="primary-btn">▶ ENTER SMASHCENTER</button>
+    </section>
 
-      <div class="patch-notes-banner">
-  PATCH NOTES: Open the <a href="https://github.com/dargudargarehh-tech/RockChopper/blob/main/patches.md" target="_blank" rel="noopener noreferrer">RockChopper Patch Notes</a> for information on patches
-</div>
-    </div>
+    <!-- HUD BAR -->
+    <section id="hudBar" class="hud-bar hidden">
+      <div class="hud-stat">Miner: <strong id="charName">Neil</strong></div>
+      <div class="hud-stat">LV.<strong id="levelText">1</strong> (<span id="xpText">0</span>/<span id="nextXpText">30</span> XP)</div>
+      <div class="hud-stat" style="color:#facc15;">Gold: <strong id="goldText">0</strong>G</div>
+      <div class="hud-stat" style="color:#4ade80;">Zone: <strong id="floorText">1</strong></div>
+      <div class="hud-stat" style="color:#f87171;">HP: <strong id="hpText">110/110</strong></div>
+      <div class="hud-stat">ATK: <strong id="atkText">6</strong></div>
+      <div class="hud-stat">SPD: <strong id="spdText">3.4</strong></div>
+      <div class="hud-stat">Loot: <strong id="lootMultText">1.30x</strong></div>
+      <div class="hud-stat">Pickaxe: <strong id="pickTierText">Wood Pickaxe</strong></div>
+      <div class="hud-stat">Pet: <strong id="equippedPetText">None</strong></div>
+    </section>
 
-    <!-- PIXEL HUD & TOOLBAR -->
-    <div class="top-bar">
-      <div class="brand-group">
-        <h1 class="game-title">
-          <span>ROCK CHOPPER</span>
-          <span id="activeMinerBadge" style="font-size:11px; background:#24332a; border:2px solid #4a6352; color:#e2e8f0; padding:2px 8px;">[NEIL]</span>
-        </h1>
+    <!-- NAVIGATION TABS -->
+    <nav id="tabBar" class="tab-bar hidden">
+      <button class="tab-btn active" data-tab="quarryTab">⛏️ Quarry</button>
+      <button class="tab-btn" data-tab="shopTab">🛒 Forge &amp; Shop</button>
+      <button class="tab-btn" data-tab="addonsTab">🏗️ Add-Ons (<span id="tabAddonCount">0</span>)</button>
+      <button class="tab-btn" data-tab="petsTab">🥚 Pets (<span id="tabEggCount">0</span>)</button>
+      <button class="tab-btn" data-tab="bossesTab">👹 Bosses (<span id="tabBossKills">0</span>)</button>
+      <button class="tab-btn" data-tab="dailyTab">📅 Daily (<span id="tabDailyCount">0</span>/4)</button>
+      <button class="tab-btn" data-tab="cloudTab">🌐 Cloud &amp; MP</button>
+    </nav>
 
-        <div class="toolbar-tabs">
-          <button class="tab-btn active" data-tab="quarryTab">Quarry</button>
-          <button class="tab-btn" data-tab="dailyTab">Daily<span id="tabDailyCount" style="display:none;">0</span></button>
-          <button class="tab-btn" data-tab="hudsonTab">Hudson's Shop</button>
-          <button class="tab-btn" data-tab="addonsTab">Add-Ons<span id="tabAddonCount" style="display:none;">0</span></button>
-          <button class="tab-btn" id="gemWorkshopTabBtn" data-tab="gemWorkshopTab" style="display:none;">Gem Workshop</button>
-          <button class="tab-btn" data-tab="petsTab">Pets<span id="tabEggCount" style="display:none;">0</span></button>
-          <button class="tab-btn" data-tab="philTab">Prospector Phil</button>
-          <button class="tab-btn" data-tab="leaderboardTab">Leaderboard</button>
-          <button class="tab-btn" data-tab="multiplayerTab" style="display:none !important; visibility:hidden; pointer-events:none;" hidden></button>
+    <!-- TAB 1: QUARRY CANVAS & CONTROLS -->
+    <main id="quarryTab" class="tab-panel">
+      <div class="resource-strip">
+        <span>🪨 Stone: <strong id="stoneCount">0</strong></span>
+        <span>🔩 Iron: <strong id="ironCount">0</strong></span>
+        <span>💎 Gems: <strong id="gemCount">0</strong></span>
+        <span>🥚 Eggs: <strong id="eggCount">0</strong></span>
+        <button id="sellAllBtn" class="mini-btn" disabled>Sell Ores (+<span id="sellValue">0</span>G)</button>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="mineCanvas"></canvas>
+      </div>
+
+      <!-- TOUCH CONTROLS (CALL DIGGY II appears automatically beside CHOP once recruited as Neil) -->
+      <div id="touchControls" class="touch-controls">
+        <div class="dpad">
+          <button class="dpad-btn up" data-dir="up">▲</button>
+          <div class="dpad-mid">
+            <button class="dpad-btn left" data-dir="left">◀</button>
+            <button class="dpad-btn down" data-dir="down">▼</button>
+            <button class="dpad-btn right" data-dir="right">▶</button>
+          </div>
+        </div>
+        <div class="action-pad" style="display:flex; align-items:center; gap:8px;">
+          <button id="chopBtn" class="chop-btn">CHOP</button>
         </div>
       </div>
 
-      <div class="hud-pills">
-        <div class="pill xp">LV.<span id="rpgLevel">1</span> (<span id="rpgXp">0</span>/<span id="rpgNextXp">30</span>)</div>
-        <div class="pill hp">HP <span id="hpText">110/110</span></div>
-        <div class="pill gold"><span id="goldText">0</span>G</div>
-        <div class="pill">ZONE <span id="floorText">1</span></div>
-        <button class="top-btn" id="toggleSfxBtn">SFX: ON</button>
-        <button class="top-btn" id="toggleTouchBtn">Touch: ON</button>
-        <button class="top-btn" id="switchCharBtn">Miner</button>
+      <div id="combatLog" class="combat-log"></div>
+    </main>
+
+    <!-- TAB 2: FORGE & SHOP -->
+    <section id="shopTab" class="tab-panel">
+      <h3>Smashcenter Forge &amp; Gear</h3>
+      <div class="shop-grid">
+        <div class="shop-item">
+          <div>
+            <div style="font-weight:900; color:#38bdf8;">Pickaxe Upgrade</div>
+            <div id="pickDesc" style="font-size:12px; color:#cbd5e1; margin-top:4px;">Next: Stone Pickaxe (+4 ATK)</div>
+          </div>
+          <button id="upgradePickBtn" class="buy-btn">Forge Stone Pickaxe (20G)</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div style="font-weight:900; color:#4ade80;">Reinforced Miner Armor</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">+25 Max HP &amp; Full Heal</div>
+          </div>
+          <button id="buyArmorBtn" class="buy-btn">Buy Armor (<span id="armorCost">25</span>G)</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div style="font-weight:900; color:#facc15;">Quarry Sprinter Boots</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">+0.35 Movement Speed</div>
+          </div>
+          <button id="buyBootsBtn" class="buy-btn">Buy Boots (<span id="bootsCost">30</span>G)</button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- MAIN PIXEL WORKSPACE -->
-    <div class="main-layout">
-      <div class="center-stage">
-        <!-- TAB 1: PIXEL SURFACE QUARRY & PARKOUR ARENA -->
-        <div id="quarryTab" class="tab-panel active">
-          <canvas id="mineCanvas" width="800" height="540"></canvas>
+    <!-- TAB 3: SMASHCENTER ADD-ONS -->
+    <section id="addonsTab" class="tab-panel">
+      <h3>Smashcenter Base Add-Ons</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Buy blueprints with Gold, then construct and upgrade buildings in Smashcenter using mined ores.</p>
+      <div id="addonsGrid" class="shop-grid"></div>
+    </section>
 
-          <!-- ON-SCREEN TOUCH CONTROLS FOR PHONES & TABLETS -->
-          <div class="touch-controls" id="touchControls">
-            <div class="dpad">
-              <div></div>
-              <button class="dpad-btn" data-dir="up">▲</button>
-              <div></div>
-              <button class="dpad-btn" data-dir="left">◀</button>
-              <div style="background:rgba(15,23,18,0.6); border:2px solid #384d3f;"></div>
-              <button class="dpad-btn" data-dir="right">▶</button>
-              <div></div>
-              <button class="dpad-btn" data-dir="down">▼</button>
-              <div></div>
-            </div>
+    <!-- TAB 4: PETS & EGG HATCHERY -->
+    <section id="petsTab" class="tab-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3>Quarry Companions &amp; Hatchery</h3>
+        <button id="hatchEggBtn" class="primary-btn" disabled>Hatch Quarry Egg (0 Available)</button>
+      </div>
+      <div id="petCollectionGrid" class="shop-grid"></div>
+    </section>
 
-            <div class="touch-actions">
-              <button class="chop-touch-btn" id="touchChopBtn">
-                <span id="touchActionLabel">CHOP</span>
-              </button>
-            </div>
-          </div>
+    <!-- TAB 5: QUARRY BOSSES & RELICS -->
+    <section id="bossesTab" class="tab-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3>Quarry Bosses &amp; Relics</h3>
+          <div style="font-size:12px; color:#94a3b8;">Total Bosses Defeated: <strong id="bossKillsSummaryText" style="color:#facc15;">0</strong></div>
+        </div>
+        <button id="summonBossBtn" class="primary-btn">Summon Zone 1 Quarry Boss</button>
+      </div>
+      <div id="relicsGrid" class="shop-grid"></div>
+    </section>
 
-          <div class="controls-bar">
-            <span id="controlsHintText">Move: <b>WASD / Arrows / D-Pad</b> • Chop/Chisel: <b>Space / Click / Q (Switch)</b></span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span id="activeToolHud" style="display:none; background:#0c120e; border:2px solid #f59e0b; color:#fde68a; padding:4px 8px; font-size:11px; font-weight:900; align-items:center; gap:6px;">TOOL: PICKAXE</span>
-              <button class="mini-btn" id="switchToolBtn" style="display:none; background:#0284c7; border-color:#38bdf8; color:#ffffff; align-items:center; gap:6px;">Switch Tool [Q]</button>
-              <button class="mini-btn" id="toggleParkourBtn" style="display:none; background:#15803d; border-color:#4ade80;">Enter Parkour</button>
-              <button class="mini-btn secondary" id="summonBossBtn" style="background:#7f1d1d; border-color:#f87171;">Summon Boss (15 STN)</button>
-              <button class="mini-btn" id="newFloorBtn">New Quarry</button>
-            </div>
-          </div>
+    <!-- TAB 6: DAILY CHALLENGES -->
+    <section id="dailyTab" class="tab-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3>Daily Quarry Challenges (<span id="dailyTodayProgress">0/4</span>)</h3>
+          <div id="dailyResetCountdown" style="font-size:12px; color:#94a3b8;">Resets at 00:00 UTC</div>
+        </div>
+        <div style="font-size:12px; color:#38bdf8;">All-Time Completed: <strong id="dailyTotalCompletedText">0</strong></div>
+      </div>
+      <div id="dailyChallengesGrid" class="shop-grid"></div>
+    </section>
+
+    <!-- TAB 7: CLOUD SAVE, MULTIPLAYER & LEADERBOARD -->
+    <section id="cloudTab" class="tab-panel">
+      <div class="shop-item" style="margin-bottom:12px;">
+        <div id="accountLoggedOut">
+          <div style="font-weight:900; color:#38bdf8;">Smashcenter Cloud Account</div>
+          <div style="font-size:12px; color:#cbd5e1; margin:4px 0 8px;">Sign in to save across devices, join Multiplayer rooms, and climb the Global Leaderboard.</div>
+          <button id="openLoginBtn" class="buy-btn">Sign In</button>
+          <button id="openSignupBtn" class="buy-btn">Create Account</button>
         </div>
 
-        <!-- TAB 2: DAILY CHALLENGES -->
-        <div id="dailyTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div style="flex:1;">
-                  <div style="font-size:20px; font-weight:900; color:#38bdf8;">SMASHCENTER DAILY CHALLENGES</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">COMPLETE DAILY TASKS TO EARN BONUS XP &amp; CLIMB THE DAILY LEADERBOARD</div>
-                  <div class="npc-speech">
-                    Today's Progress: <b style="color:#4ade80;" id="dailyTodayProgress">0/4</b> &nbsp;|&nbsp;
-                    All-Time Daily Challenges Completed: <b style="color:#fbbf24;" id="dailyTotalCompletedText">0</b> &nbsp;|&nbsp;
-                    <span id="dailyResetCountdown" style="color:#38bdf8;">Resets at 00:00 UTC</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="shop-grid" id="dailyChallengesGrid"></div>
-            </div>
-          </div>
+        <div id="accountLoggedIn" class="hidden">
+          <div style="font-weight:900; color:#4ade80;">Signed in as <span id="accountDisplayName">Miner</span></div>
+          <div id="accountEmailText" style="font-size:12px; color:#94a3b8; margin:2px 0 8px;"></div>
+          <button id="cloudSyncNowBtn" class="buy-btn">Sync Cloud Now</button>
+          <button id="signOutBtn" class="buy-btn">Sign Out</button>
         </div>
-
-        <!-- TAB 3: HUDSON'S SHOP (GEAR & ADD-ON BLUEPRINTS) -->
-        <div id="hudsonTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div>
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">HUDSON — QUARRY OUTFITTER</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">PICKAXE FORGE, GEAR &amp; SMASHCENTER BLUEPRINTS</div>
-                  <div class="npc-speech" id="hudsonSpeech">"Welcome to my pixel outpost! Trade ores for Gold, upgrade your pickaxe, or buy Add-On Blueprints—including the Parkour Course and Gem Workshop!"</div>
-                </div>
-              </div>
-
-              <div class="shop-grid">
-                <div class="shop-item">
-                  <div>
-                    <div style="font-weight:900; font-size:15px; color:#fbbf24;">SELL SATCHEL ORES</div>
-                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Trade all Stone, Iron, and Rare Gems for instant Gold.</div>
-                  </div>
-                  <button class="mini-btn" id="hudsonSellBtn">SELL ALL (<span id="sellValuePreview">0</span>G)</button>
-                </div>
-
-                <div class="shop-item">
-                  <div>
-                    <div style="font-weight:900; font-size:15px; color:#38bdf8;">FORGE NEXT PICKAXE</div>
-                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
-                      Current: <b id="shopCurPick" style="color:#fde68a;">Wood Pickaxe</b><br>
-                      Next: <b id="shopNextPick" style="color:#4ade80;">Stone Pickaxe (+4 ATK)</b>
-                    </div>
-                  </div>
-                  <button class="mini-btn" id="upgPick">FORGE (<span id="pickCost">20</span>G)</button>
-                </div>
-
-                <div class="shop-item">
-                  <div>
-                    <div style="font-weight:900; font-size:15px; color:#4ade80;">REINFORCED FIELD VEST</div>
-                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Adds <b>+25 Max HP</b> to survive fierce quarry critters &amp; bosses.</div>
-                  </div>
-                  <button class="mini-btn" id="upgArmor">BUY VEST (<span id="armorCost">25</span>G)</button>
-                </div>
-
-                <div class="shop-item">
-                  <div>
-                    <div style="font-weight:900; font-size:15px; color:#f472b6;">TRAIL RUNNER BOOTS</div>
-                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Increases movement speed across the quarry and Parkour Course.</div>
-                  </div>
-                  <button class="mini-btn" id="upgBoots">UPGRADE (<span id="bootsCost">30</span>G)</button>
-                </div>
-
-                <div class="shop-item">
-                  <div>
-                    <div style="font-weight:900; font-size:15px; color:#f87171;">FIELD MED-TONIC</div>
-                    <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Restores <b>+60 HP</b> immediately.</div>
-                  </div>
-                  <button class="mini-btn secondary" id="healBtn">DRINK (15G)</button>
-                </div>
-              </div>
-
-              <!-- BLUEPRINT SECTION INSIDE HUDSON'S SHOP -->
-              <div style="margin-top:16px; border-top:2px solid #3f5747; padding-top:14px;">
-                <div style="font-size:15px; font-weight:900; color:#38bdf8; margin-bottom:4px;">SMASHCENTER ADD-ON BLUEPRINTS</div>
-                <div style="font-size:12px; color:#9ca3af; margin-bottom:10px;">Buy a blueprint with Gold here, then head to the <b>Add-Ons</b> tab to construct and upgrade it using your harvested ores!</div>
-                <div class="shop-grid" id="hudsonBlueprintsGrid"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: SMASHCENTER ADD-ONS WORKSHOP -->
-        <div id="addonsTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div>
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER ADD-ONS WORKSHOP</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">CRAFT &amp; UPGRADE BASE STRUCTURES WITH HARVESTED ORES</div>
-                  <div class="npc-speech" id="addonWorkshopSpeech">
-                    Buy blueprints from <b>Hudson's Shop</b>, then spend Stone, Iron, and Gems here to build permanent add-ons in your Smashcenter camp!
-                  </div>
-                  <div id="builtAddonsSummary" style="margin-top:8px; font-size:12px; color:#4ade80; font-weight:800;">
-                    Active Base Structures: None yet
-                  </div>
-                </div>
-              </div>
-
-              <div class="shop-grid" id="addonsWorkshopGrid"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4B: GEM WORKSHOP & RUSTY NAIL BENCH -->
-        <div id="gemWorkshopTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div style="flex:1;">
-                  <div style="font-size:20px; font-weight:900; color:#38bdf8;">GEM WORKSHOP &amp; CHISEL BENCH</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">CHISEL RAW GEMS WITH YOUR RUSTY NAIL &amp; GRADE ALL 7 RARITY TIERS</div>
-                  <div class="npc-speech" id="gwTabSpeech">
-                    Equipped Chisel: <b style="color:#fde68a;" id="gwTabNailLabel">Rusty Nail LV. 1</b> &nbsp;|&nbsp;
-                    Raw Gems in Satchel: <b style="color:#38bdf8;" id="gwTabRawGems">0</b> &nbsp;|&nbsp;
-                    Total Gem Rarity: <b style="color:#fbbf24;" id="gwTabTotalRarity">0</b>
-                  </div>
-                </div>
-              </div>
-
-              <div class="shop-grid" id="gemWorkshopMainGrid"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 5: QUARRY PETS & EGG HATCHERY -->
-        <div id="petsTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div>
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">QUARRY HATCHERY &amp; PET PEN</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">HATCH QUARRY EGGS, BEAT BOSSES, OR CONQUER THE PARKOUR COURSE</div>
-                  <div class="npc-speech" id="petHatchSpeech">
-                    Quarry Eggs in Satchel: <b style="color:#fde68a;" id="hatchEggCount">0</b> &nbsp;|&nbsp;
-                    Equipped Companion: <b style="color:#4ade80;" id="equippedPetName">None</b>
-                  </div>
-                  <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="mini-btn" id="hatchEggBtn">HATCH QUARRY EGG<span id="btnEggCount" style="display:none;">0</span></button>
-                    <button class="mini-btn secondary" id="unequipPetBtn">UNEQUIP PET</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="shop-grid" id="petRosterGrid"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 6: PROSPECTOR PHIL -->
-        <div id="philTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div>
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">PROSPECTOR PHIL — VETERAN ROCKHOUND</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">DAILY CHALLENGES, PARKOUR, GEM WORKSHOP, BOSS &amp; RARITY EXPERT</div>
-                  <div class="npc-speech" id="philSpeech">"Howdy, partner! Check the Daily tab for 4 fresh tasks every day—beating them grants instant XP and ranks you up on the Daily Challenges Leaderboard!"</div>
-                </div>
-              </div>
-
-              <div class="tip-topics">
-                <button class="topic-btn" data-topic="daily">Daily Challenges &amp; XP</button>
-                <button class="topic-btn" data-topic="gemworkshop">Gem Workshop &amp; Nail</button>
-                <button class="topic-btn" data-topic="parkour">Parkour Course &amp; Chikorita</button>
-                <button class="topic-btn" data-topic="bosses">Quarry Bosses &amp; Relics</button>
-                <button class="topic-btn" data-topic="addons">Add-Ons &amp; Blueprints</button>
-                <button class="topic-btn" data-topic="pets">Quarry Pets &amp; Eggs</button>
-                <button class="topic-btn" data-topic="rarities">All 11 Rarity Tiers</button>
-                <button class="topic-btn" data-topic="materials">Pickaxe Materials</button>
-                <button class="topic-btn" data-topic="crew">Neil, Xavier &amp; Carter</button>
-                <button class="topic-btn" data-topic="random">Field Note Tip</button>
-              </div>
-
-              <div style="background:#1b2820; border:3px solid #3f5747; padding:14px;">
-                <div style="font-weight:900; color:#fbbf24; margin-bottom:8px; font-size:13px;">PROSPECTOR PHIL'S 11-TIER RARITY CHART</div>
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:6px; font-size:11px;">
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #9ca3af;"><b style="color:#9ca3af;">1. COMMON</b><br>1x Ore</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #4ade80;"><b style="color:#4ade80;">2. UNCOMMON</b><br>2x Iron</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #38bdf8;"><b style="color:#38bdf8;">3. RARE</b><br>1x Gems</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #c084fc;"><b style="color:#c084fc;">4. EPIC</b><br>3x Gems</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #fbbf24;"><b style="color:#fbbf24;">5. MYTHIC</b><br>5x Gems + Gold</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #f43f5e;"><b style="color:#f43f5e;">6. EXOTIC</b><br>8x Gems + Gold</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #14b8a6;"><b style="color:#14b8a6;">7. SECRET</b><br>12x Gems + Gold</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #fef08a;"><b style="color:#fef08a;">8. DIVINE</b><br>18x Gems + Gold</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #818cf8;"><b style="color:#818cf8;">9. GALACTIC</b><br>26x Gems + Gold</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #22d3ee;"><b style="color:#22d3ee;">10. GLITCHED</b><br>38x Gems + Gold</div>
-                  <div style="background:#0e1511; padding:7px; border-left:4px solid #a855f7;"><b style="color:#a855f7;">11. APEX PURPLE</b><br>55x Gems + Jackpot</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 7: ONLINE LEADERBOARD & MINER ACCOUNTS -->
-        <div id="leaderboardTab" class="tab-panel">
-          <div class="npc-screen">
-            <div class="npc-card-wrap">
-              <div class="npc-header">
-                <div style="flex:1;">
-                  <div style="font-size:20px; font-weight:900; color:#fbbf24;">SMASHCENTER ONLINE LEADERBOARD</div>
-                  <div style="font-size:11px; color:#9ca3af; font-weight:800;">GLOBAL ONLINE ACCOUNT RANKINGS, DAILY CHALLENGES &amp; CLOUD SAVES</div>
-                  <div class="npc-speech" id="authStatusMsg">Create a Miner Account or log in to cloud-save your gear &amp; post to the Leaderboard!</div>
-                  <div id="accountBadgeShowcase" style="display:none; margin-top:8px;">
-                    <span style="display:inline-block; background:#14532d; border:2px solid #facc15; color:#fef08a; font-size:11px; font-weight:900; padding:3px 10px; letter-spacing:0.6px;">
-                      [*] PARKOUR MASTER
-                    </span>
-                  </div>
-
-                  <!-- Account Form (Shown when logged out) -->
-                  <div id="authFormWrap" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
-                    <input id="authUsername" type="text" maxlength="16" placeholder="Username" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px;" />
-                    <input id="authPassword" type="password" placeholder="Password (6+ chars)" style="background:#0c120e; border:2px solid #4a6352; color:#fff; padding:6px 8px; font-family:inherit; font-size:12px;" />
-                    <button class="mini-btn" id="signUpBtn">CREATE ACCOUNT</button>
-                    <button class="mini-btn secondary" id="signInBtn">LOG IN</button>
-                  </div>
-
-                  <!-- Logged-in Controls (Hidden until signed in) -->
-                  <div id="loggedInWrap" style="display:none; margin-top:10px; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <button class="mini-btn" id="syncScoreBtn">SYNC SAVE &amp; SCORE</button>
-                    <button class="mini-btn secondary" id="signOutBtn" style="background:#991b1b; border-color:#f87171;">LOG OUT</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Leaderboard Sub-Tabs -->
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <button class="mini-btn lb-subtab" data-lbmode="progress">TOP MINERS (ZONE &amp; LEVEL)</button>
-                <button class="mini-btn secondary lb-subtab" data-lbmode="daily">DAILY CHALLENGES COMPLETED</button>
-                <button class="mini-btn secondary lb-subtab" data-lbmode="gems">TOP GEM CHISELERS</button>
-              </div>
-
-              <!-- Rankings Table -->
-              <div style="background:#1b2820; border:3px solid #3f5747; padding:12px; overflow-x:auto;">
-                <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-                  <thead id="leaderboardHead">
-                    <tr style="border-bottom:2px solid #3f5747; color:#fbbf24;">
-                      <th style="padding:8px;">RANK</th>
-                      <th style="padding:8px;">MINER TAG &amp; BADGES</th>
-                      <th style="padding:8px;">CLASS</th>
-                      <th style="padding:8px;">ZONE</th>
-                      <th style="padding:8px;">LEVEL</th>
-                      <th style="padding:8px;">GOLD</th>
-                    </tr>
-                  </thead>
-                  <tbody id="leaderboardBody">
-                    <tr><td colspan="6" style="padding:12px; color:#9ca3af;">Connecting to Smashcenter network...</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hidden tab stub so script.js tab switcher never hits null -->
-        <div id="multiplayerTab" class="tab-panel" style="display:none !important;" hidden></div>
       </div>
 
-      <!-- RIGHT PIXEL SIDEBAR -->
-      <div class="side-stack">
-        <div style="font-weight:900; color:#f59e0b; font-size:13px;">SATCHEL &amp; EQUIPPED TOOL</div>
-        <div style="background:#0c120e; border:2px solid #34493b; padding:6px 8px; font-size:12px; font-weight:900;">
-          Tool: <span id="equippedPickLabel" style="color:#fde68a;">Wood Pickaxe</span><br>
-          Pet: <span id="sidePetLabel" style="color:#4ade80;">None</span>
+      <!-- MULTIPLAYER ROOM STATUS CARD (Used by script.js & mp-avatars.js) -->
+      <div id="mpActiveRoomCard" class="shop-item" style="display:none; margin-bottom:12px; border-color:#4ade80;">
+        <div>
+          <div style="font-weight:900; color:#4ade80;">Multiplayer Room Active</div>
+          <div style="font-size:12px; color:#e2e8f0; margin-top:4px;">Room Code: <strong id="mpCurrentRoomCode">------</strong></div>
         </div>
-        <div class="inv-row">
-          <div>STN<br><span id="invStone">0</span></div>
-          <div>IRN<br><span id="invIron">0</span></div>
-          <div>GEM<br><span id="invGems">0</span></div>
-          <div>EGG<br><span id="invEggs">0</span></div>
+      </div>
+
+      <!-- GLOBAL LEADERBOARD -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3>Global Smashcenter Leaderboard</h3>
+        <select id="leaderboardSortSelect" class="mini-btn">
+          <option value="zone">Sort: Highest Zone</option>
+          <option value="gold">Sort: Most Gold</option>
+          <option value="level">Sort: Highest Level</option>
+          <option value="bossKills">Sort: Boss Kills</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Miner</th>
+              <th>Hero</th>
+              <th>Zone</th>
+              <th>Level</th>
+              <th>Gold</th>
+              <th>Bosses</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:16px;">Sign in to view live rankings!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h3 id="authModalTitle">Sign In to Rock Chopper</h3>
+        <div id="authNameGroup" class="hidden" style="margin-top:8px;">
+          <label style="font-size:12px; color:#cbd5e1;">Miner Display Name</label>
+          <input id="authNameInput" type="text" placeholder="e.g. GoldenNeil" class="text-input" />
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="mini-btn" id="sellOresBtn" style="flex:1;">Sell (<span id="sideSellPreview">0</span>G)</button>
-          <button class="mini-btn secondary" id="sideHatchBtn" style="flex:1;">Hatch<span id="sideEggCount" style="display:none;">0</span></button>
+        <div style="margin-top:8px;">
+          <label style="font-size:12px; color:#cbd5e1;">Email</label>
+          <input id="authEmailInput" type="email" placeholder="miner@smashcenter.com" class="text-input" />
         </div>
-
-        <div style="font-weight:900; color:#f87171; font-size:12px; margin-top:2px;">RARE BOSS RELICS (<span id="relicCount">0</span>/4)</div>
-        <div class="rarity-legend" id="bossRelicsList">
-          <span class="rarity-tag" style="color:#6b7280;">Defeat Bosses for Relics</span>
+        <div style="margin-top:8px;">
+          <label style="font-size:12px; color:#cbd5e1;">Password</label>
+          <input id="authPasswordInput" type="password" placeholder="••••••••" class="text-input" />
         </div>
-
-        <div style="font-weight:900; color:#f59e0b; font-size:12px; margin-top:2px;">11 ROCK RARITIES</div>
-        <div class="rarity-legend">
-          <span class="rarity-tag" style="color:#9ca3af;">Common</span>
-          <span class="rarity-tag" style="color:#4ade80;">Uncommon</span>
-          <span class="rarity-tag" style="color:#38bdf8;">Rare</span>
-          <span class="rarity-tag" style="color:#c084fc;">Epic</span>
-          <span class="rarity-tag" style="color:#fbbf24;">Mythic</span>
-          <span class="rarity-tag" style="color:#f43f5e;">Exotic</span>
-          <span class="rarity-tag" style="color:#14b8a6;">Secret</span>
-          <span class="rarity-tag" style="color:#fef08a;">Divine</span>
-          <span class="rarity-tag" style="color:#818cf8;">Galactic</span>
-          <span class="rarity-tag" style="color:#22d3ee;">Glitched</span>
-          <span class="rarity-tag" style="color:#a855f7;">Apex Purple</span>
-        </div>
-
-        <div style="background:#0c120e; border:2px solid #34493b; padding:8px; font-size:11px; color:#cbd5e1;">
-          <b>ATK:</b> <span id="statAtk">6</span> &nbsp;|&nbsp;
-          <b>TARGET:</b> <span id="targetRockInfo">Walk near a rock</span>
-        </div>
-
-        <!-- MULTIPLAYER WORLD PANEL (REPLACES QUARRY LOG & SAVE/RESET) -->
-        <div id="mpSidebarPanel" style="background:#152019; border:2px solid #3f5747; padding:8px; display:flex; flex-direction:column; gap:6px; margin-top:2px;">
-          <div style="font-weight:900; color:#4ade80; font-size:12px; letter-spacing:0.4px;">MULTIPLAYER WORLD</div>
-          <div id="mpStatusMsg" style="font-size:10px; color:#cbd5e1; background:#0c120e; border:1px solid #34493b; padding:5px 6px; line-height:1.3;">
-            Log in on Leaderboard to create or join a world!
-          </div>
-
-          <!-- Create & Join Controls -->
-          <div id="mpLobbyControls" style="display:flex; flex-direction:column; gap:5px;">
-            <input id="mpRoomNameInput" type="text" maxlength="48" placeholder="World Name (e.g. Crystal Grind)" style="width:100%; background:#0c120e; border:2px solid #4a6352; color:#fff; padding:4px 6px; font-family:inherit; font-size:11px;" />
-
-            <div style="display:flex; gap:5px; align-items:center;">
-              <select id="mpMaxPlayersSelect" style="flex:1; background:#0c120e; border:2px solid #4a6352; color:#fff; padding:4px 5px; font-family:inherit; font-size:11px;">
-                <option value="2">2 Players</option>
-                <option value="4" selected>4 Players</option>
-                <option value="6">6 Players</option>
-                <option value="8">8 Players</option>
-              </select>
-              <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#fde68a; font-weight:800; cursor:pointer; white-space:nowrap;">
-                <input id="mpIsPublicCheck" type="checkbox" checked /> Public
-              </label>
-            </div>
-
-            <button class="mini-btn" id="mpCreateRoomBtn" style="width:100%; padding:5px; font-size:11px;">CREATE WORLD</button>
-
-            <div style="display:flex; gap:4px; margin-top:2px;">
-              <input id="mpRoomCodeInput" type="text" maxlength="6" placeholder="6-CHAR CODE" style="flex:1; min-width:0; background:#0c120e; border:2px solid #4a6352; color:#fff; padding:4px 6px; font-family:inherit; font-size:11px; text-transform:uppercase;" />
-              <button class="mini-btn secondary" id="mpJoinRoomBtn" style="padding:4px 8px; font-size:11px;">JOIN</button>
-            </div>
-
-            <div style="display:flex; gap:4px;">
-              <button class="mini-btn secondary" id="mpRefreshRoomsBtn" style="flex:1; padding:4px; font-size:10px;">REFRESH WORLDS</button>
-              <button class="mini-btn secondary" id="mpLeaveRoomBtn" style="display:none; flex:1; padding:4px; font-size:10px; background:#991b1b; border-color:#f87171;">LEAVE WORLD</button>
-            </div>
-          </div>
-
-          <!-- Public Worlds List (Shown when not in a room) -->
-          <div id="mpPublicRoomsCard" style="background:#0c120e; border:2px solid #34493b; padding:6px;">
-            <div style="font-weight:900; color:#38bdf8; font-size:10px; margin-bottom:4px;">OPEN PUBLIC WORLDS</div>
-            <div id="mpPublicRoomsList" style="display:flex; flex-direction:column; gap:5px; max-height:110px; overflow-y:auto; font-size:11px; color:#9ca3af;">
-              Log in to browse public worlds...
-            </div>
-          </div>
-
-          <!-- Active World Roster (Shown when inside a room) -->
-          <div id="mpActiveRoomCard" style="display:none; background:#0c120e; border:2px solid #34493b; padding:6px;">
-            <div style="margin-bottom:6px;">
-              <div id="mpCurrentRoomName" style="font-weight:900; color:#fde68a; font-size:12px;">Multiplayer</div>
-              <div id="mpCurrentRoomMeta" style="font-size:10px; color:#9ca3af;">(Public • 1/4)</div>
-              <div style="margin-top:4px; display:flex; align-items:center; justify-content:space-between; gap:4px;">
-                <div>
-                  <span style="font-weight:900; color:#fbbf24; font-size:10px;">CODE: </span>
-                  <span id="mpCurrentRoomCode" style="background:#152019; border:1px solid #4ade80; color:#4ade80; font-weight:900; padding:1px 6px; font-size:11px; letter-spacing:1px;">------</span>
-                </div>
-                <button class="mini-btn secondary" id="mpCopyCodeBtn" style="padding:2px 6px; font-size:10px;">COPY</button>
-              </div>
-              <button class="mini-btn secondary" id="mpDeleteRoomBtn" style="display:none; width:100%; margin-top:5px; padding:3px; font-size:10px; background:#991b1b; border-color:#f87171; color:#ffffff;">DELETE WORLD</button>
-            </div>
-
-            <div style="overflow-x:auto;">
-              <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
-                <thead>
-                  <tr style="border-bottom:1px solid #3f5747; color:#38bdf8;">
-                    <th style="padding:3px;">MINER</th>
-                    <th style="padding:3px;">CLASS</th>
-                    <th style="padding:3px;">ZN</th>
-                    <th style="padding:3px;">LV</th>
-                    <th style="padding:3px;">TOOL</th>
-                  </tr>
-                </thead>
-                <tbody id="mpPlayersBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hidden stubs so script.js:3200 event listeners attach cleanly -->
-        <div style="display:none !important;" hidden>
-          <button id="manualSaveBtn"></button>
-          <button id="resetSaveBtn"></button>
-          <div id="combatLog"></div>
+        <div id="authModalStatus" style="font-size:12px; margin-top:8px; min-height:16px;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+          <button id="closeAuthModalBtn" class="mini-btn">Cancel</button>
+          <button id="authSubmitBtn" class="primary-btn">Sign In</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- END-OF-BODY LAYOUT LOCK: Sidebar pinned right & pushed as high as possible -->
-  <style id="force-side-by-side-layout">
-    body #rock-chopper-game .top-bar {
-      padding-top: 6px !important;
-      padding-bottom: 6px !important;
-      margin-bottom: 0 !important;
-    }
+  <!-- Firebase SDKs (Keep your existing Firebase config script right below these if you use Cloud/MP) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Paste your firebase.initializeApp({...}) block here if not in a separate config file -->
 
-    body #rock-chopper-game .toolbar-tabs .tab-btn[data-tab="multiplayerTab"] {
-      display: none !important;
-      visibility: hidden !important;
-      width: 0 !important;
-      height: 0 !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      border: none !important;
-      overflow: hidden !important;
-    }
-
-    body #rock-chopper-game .main-layout {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) 280px !important;
-      grid-template-rows: auto !important;
-      gap: 10px !important;
-      align-items: start !important;
-      width: 100% !important;
-      max-width: 1440px !important;
-      margin: 0 auto !important;
-      padding: 2px 12px 10px 12px !important;
-      flex: 1 !important;
-    }
-
-    body #rock-chopper-game .main-layout > .center-stage {
-      grid-column: 1 !important;
-      grid-row: 1 !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      float: none !important;
-      margin-top: 0 !important;
-      padding-top: 0 !important;
-    }
-
-    body #rock-chopper-game .main-layout > .side-stack {
-      grid-column: 2 !important;
-      grid-row: 1 !important;
-      width: 280px !important;
-      min-width: 280px !important;
-      max-width: 280px !important;
-      float: none !important;
-      position: sticky !important;
-      top: 4px !important;
-      margin-top: -6px !important;
-      padding-top: 4px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 5px !important;
-      align-self: start !important;
-    }
-
-    @media (max-width: 640px) {
-      body #rock-chopper-game .main-layout {
-        grid-template-columns: 1fr !important;
-      }
-      body #rock-chopper-game .main-layout > .center-stage,
-      body #rock-chopper-game .main-layout > .side-stack {
-        grid-column: 1 !important;
-        grid-row: auto !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        position: static !important;
-        margin-top: 0 !important;
-      }
-    }
-  </style>
-
-  <script>
-    (function () {
-      const dummyCache = Object.create(null);
-      function getDummy(key) {
-        if (!dummyCache[key]) {
-          const span = document.createElement("span");
-          span.style.display = "none";
-          dummyCache[key] = span;
-        }
-        return dummyCache[key];
-      }
-
-      const origGetById = document.getElementById.bind(document);
-      document.getElementById = function (id) {
-        return origGetById(id) || getDummy("#" + id);
-      };
-
-      const origQuerySelector = document.querySelector.bind(document);
-      document.querySelector = function (selector) {
-        const found = origQuerySelector(selector);
-        if (found) return found;
-        if (typeof selector === "string" && !selector.startsWith(":")) {
-          return getDummy(selector);
-        }
-        return null;
-      };
-    })();
-
-    (function enforceSideBySide() {
-      const fix = () => {
-        const layout = document.querySelector(".main-layout");
-        const center = document.querySelector(".center-stage");
-        const side = document.querySelector(".side-stack");
-        if (!layout || !center || !side || window.innerWidth <= 640) return;
-        layout.style.setProperty("display", "grid", "important");
-        layout.style.setProperty("grid-template-columns", "minmax(0, 1fr) 280px", "important");
-        layout.style.setProperty("align-items", "start", "important");
-        center.style.setProperty("grid-column", "1", "important");
-        side.style.setProperty("grid-column", "2", "important");
-        side.style.setProperty("width", "280px", "important");
-        side.style.setProperty("margin-top", "-6px", "important");
-        side.style.setProperty("padding-top", "4px", "important");
-      };
-      fix();
-      window.addEventListener("resize", fix);
-      new MutationObserver(fix).observe(document.body, {
-        attributes: true,
-        subtree: true,
-        attributeFilter: ["style", "class"]
-      });
-    })();
-  </script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="script.js?v=11"></script>
-  <script src="parkour.js?v=6"></script>
-  <script src="gem-workshop.js?v=10"></script>
-  <script src="multiplayer.js?v=3"></script>
-  <script src="sfx.js?v=1"></script>
-  <script src="mp-avatars.js?v=1"></script>
+  <script src="script.js"></script>
+  <script src="mp-avatars.js"></script>
 </body>
 </html>
