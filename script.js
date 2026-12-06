@@ -2928,16 +2928,40 @@
 
     drawCharacterHeader(ch.name.toUpperCase());
 
+   const gw = window.rockChopperGemWorkshop;
+    const isNailEquipped = gw && gw.state && gw.state.activeTool === "nail" && gw.state.workshopLevel >= 1;
     const baseAngle = Math.atan2(p.dirY, p.dirX);
-    const swingOffset = p.swingTimer > 0 ? Math.sin((p.swingTimer / 14) * Math.PI) * 1.5 - 0.75 : 0;
+    const swingOffset = isNailEquipped
+      ? (p.swingTimer > 0 ? Math.sin((p.swingTimer / 14) * Math.PI) * 0.6 : 0)
+      : (p.swingTimer > 0 ? Math.sin((p.swingTimer / 14) * Math.PI) * 1.5 - 0.75 : 0);
+    const thrustOffset = isNailEquipped && p.swingTimer > 0 ? Math.sin((p.swingTimer / 14) * Math.PI) * 8 : 0;
+
     ctx.rotate(baseAngle + swingOffset);
 
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(10, -2, 16, 4);
-    ctx.fillStyle = pick.color;
-    ctx.fillRect(22, -10, 5, 20);
-    ctx.fillRect(20, -8, 4, 4);
-    ctx.fillRect(20, 4, 4, 4);
+    if (isNailEquipped) {
+      const nailColors = ["#b45309", "#d97706", "#94a3b8", "#e2e8f0", "#38bdf8", "#facc15"];
+      const nailColor = nailColors[Math.min(nailColors.length - 1, (gw.state.nailLevel || 1) - 1)];
+      const ox = 10 + Math.round(thrustOffset);
+
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(ox, -5, 3, 10);
+      ctx.fillStyle = nailColor;
+      ctx.fillRect(ox + 3, -2, 14, 4);
+      if ((gw.state.nailLevel || 1) <= 2) {
+        ctx.fillStyle = "#7c2d12";
+        ctx.fillRect(ox + 6, -2, 3, 2);
+        ctx.fillRect(ox + 11, 0, 3, 2);
+      }
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillRect(ox + 17, -1, 5, 2);
+    } else {
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(10, -2, 16, 4);
+      ctx.fillStyle = pick.color;
+      ctx.fillRect(22, -10, 5, 20);
+      ctx.fillRect(20, -8, 4, 4);
+      ctx.fillRect(20, 4, 4, 4);
+    }
 
     ctx.restore();
 
