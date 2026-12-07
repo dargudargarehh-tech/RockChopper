@@ -1,5 +1,6 @@
 (() => {
   const SAVE_KEY = "rock_chopper_save_v1";
+  const ZONE_BACKUP_KEY = "rock_chopper_zone_persist_v1";
   const game = document.getElementById("rock-chopper-game");
   const canvas = game.querySelector("#mineCanvas");
   const ctx = canvas.getContext("2d");
@@ -987,21 +988,25 @@
     };
   }
 
-  function saveProgress(showNotice = false) {
+function saveProgress(showNotice = false) {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(buildSavePayload()));
+      localStorage.setItem(ZONE_BACKUP_KEY, String(Math.max(1, state.floor || 1)));
       if (showNotice) addLog("Progress saved!");
     } catch (err) {
       // Ignore storage quota errors in restricted frames
     }
   }
-
   function loadProgress() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) {
+        const savedZone = parseInt(localStorage.getItem(ZONE_BACKUP_KEY) || "1", 10);
+        if (!isNaN(savedZone) && savedZone > 1) {
+          state.floor = savedZone;
+        }
         ensureDailyChallenges();
-        return false;
+        return savedZone > 1;
       }
       const data = JSON.parse(raw);
       if (data.selectedChar && characters[data.selectedChar]) state.selectedChar = data.selectedChar;
@@ -1090,14 +1095,16 @@
   }
 
   function resetProgress() {
+    const preservedZone = Math.max(1, state.floor || parseInt(localStorage.getItem(ZONE_BACKUP_KEY) || "1", 10) || 1);
     localStorage.removeItem(SAVE_KEY);
+    localStorage.setItem(ZONE_BACKUP_KEY, String(preservedZone));
     state.selectedChar = "neil";
     state.pickTier = 0;
     state.level = 1;
     state.xp = 0;
     state.nextXp = 30;
     state.gold = 0;
-    state.floor = 1;
+    state.floor = preservedZone;
     state.bonusHp = 0;
     state.bonusSpeed = 0;
     state.stone = 0;
