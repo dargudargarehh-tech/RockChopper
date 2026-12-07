@@ -207,7 +207,14 @@
         px(-3, -2, 6, 4, "#e0f2fe");
         px(-1, -1, 2, 2, "#0f172a");
         break;
-
+      case "aetheron_titan":
+        px(-9, -2, 18, 4, "#f59e0b");
+        px(-6, -8, 12, 16, "#d97706");
+        px(-4, -10, 8, 20, "#facc15");
+        px(-5, -6, 10, 12, "#fef08a");
+        px(-3, -3, 6, 6, "#38bdf8");
+        px(-1, -1, 2, 2, "#ffffff");
+        break;
       case "void_kronos":
         px(-7, -8, 14, 16, "#2e1065");
         px(-6, -6, 12, 13, "#6b21a8");
@@ -465,10 +472,23 @@
       xp: 280,
       gold: 420,
       gems: 25,
-      relicId: "void_crown"
+     relicId: "void_crown"
+    },
+    {
+      id: "aetheron_titan",
+      name: "AETHERON, THE OMNI-CORE (FINAL BOSS)",
+      emoji: "🌟",
+      color: "#fde047",
+      baseHp: 850,
+      baseAtk: 34,
+      speed: 1.55,
+      xp: 1200,
+      gold: 2500,
+      gems: 80,
+      relicId: "void_crown",
+      isFinalBoss: true
     }
   ];
-
   // Permanent Rare Boss Relics
   const BOSS_RELICS = {
     granite_heart: {
@@ -567,6 +587,20 @@
 
   // Quarry Pets Catalog
   const PET_CATALOG = {
+    aetheron: {
+      id: "aetheron",
+      name: "Aetheron",
+      rarity: "God-Tier (2nd Pet Slot)",
+      color: "#fde047",
+      specialSource: "DEFEAT ZONE 10 FINAL BOSS",
+      isSecondSlot: true,
+      desc: "A transcendent golden-prismatic omni-crystal! Joins ALL players as a dedicated 2nd Pet alongside your main companion. Grants God Mode: +250 ATK, +1,000 Max HP, +2.0 Speed & +100% Gold.",
+      hatchWeight: 0,
+      atkBonus: 250,
+      hpBonus: 1000,
+      speedBonus: 2.0,
+      lootBonus: 1.0
+    },
     diggy: {
       id: "diggy",
       name: "Diggy",
@@ -739,6 +773,7 @@
     },
     drillTimer: 0,
     ownedPets: {
+      aetheron: 0,
       diggy: 1,
       potato_rock: 0,
       chungo: 0,
@@ -759,9 +794,13 @@
       swingTimer: 0,
       invuln: 0
     },
-    petPos: {
+   petPos: {
       x: TILE * 2.0,
       y: TILE * 2.5
+    },
+    secondPetPos: {
+      x: TILE * 2.0,
+      y: TILE * 2.0
     },
     parkour: {
       active: false,
@@ -1009,7 +1048,7 @@
         }
       }
 
-      state.ownedPets = { diggy: 1, potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
+      state.ownedPets = { aetheron: 0, diggy: 1, potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
       if (data.ownedPets && typeof data.ownedPets === "object") {
         for (const k of Object.keys(state.ownedPets)) {
           if (typeof data.ownedPets[k] === "number") state.ownedPets[k] = Math.max(0, data.ownedPets[k]);
@@ -1071,7 +1110,7 @@
     state.boss = null;
     state.blueprints = { refinery: false, drill: false, incubator: false, beacon: false, parkour: false };
     state.addons = { refinery: 0, drill: 0, incubator: 0, beacon: 0, parkour: 0 };
-    state.ownedPets = { diggy: 1, potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
+    state.ownedPets = { aetheron: 0, diggy: 1, potato_rock: 0, chungo: 0, slab: 0, grail: 0, parkour_chikorita: 0, pyre_drake: 0 };
     state.equippedPet = "diggy";
     state.armorCost = 25;
     state.bootsCost = 30;
@@ -1084,41 +1123,49 @@
     return characters[state.selectedChar];
   }
 
-  function getActivePet() {
+ function getActivePet() {
     return state.equippedPet ? PET_CATALOG[state.equippedPet] : null;
+  }
+
+  function getSecondPet() {
+    return (state.ownedPets && state.ownedPets.aetheron > 0) ? PET_CATALOG.aetheron : null;
   }
 
   function getActivePickaxe() {
     return PICKAXE_MATERIALS[state.pickTier];
   }
 
-  function getTotalAtk() {
+ function getTotalAtk() {
     const pet = getActivePet();
+    const pet2 = getSecondPet();
     const beaconBonus = (state.addons.beacon || 0) * 18;
     const relicBonus = (state.bossRelics.granite_heart ? 8 : 0) + (state.bossRelics.void_crown ? 25 : 0);
-    return getActiveChar().baseAtk + getActivePickaxe().atkBonus + (state.level - 1) * 2 + (pet ? pet.atkBonus : 0) + beaconBonus + relicBonus;
+    return getActiveChar().baseAtk + getActivePickaxe().atkBonus + (state.level - 1) * 2 + (pet ? pet.atkBonus : 0) + (pet2 ? pet2.atkBonus : 0) + beaconBonus + relicBonus;
   }
 
   function getTotalMaxHp() {
     const pet = getActivePet();
+    const pet2 = getSecondPet();
     const beaconBonus = (state.addons.beacon || 0) * 50;
     const relicBonus = (state.bossRelics.granite_heart ? 60 : 0) + (state.bossRelics.void_crown ? 100 : 0);
-    return getActiveChar().baseHp + state.bonusHp + (state.level - 1) * 15 + (pet ? pet.hpBonus : 0) + beaconBonus + relicBonus;
+    return getActiveChar().baseHp + state.bonusHp + (state.level - 1) * 15 + (pet ? pet.hpBonus : 0) + (pet2 ? pet2.hpBonus : 0) + beaconBonus + relicBonus;
   }
 
   function getTotalSpeed() {
     const pet = getActivePet();
+    const pet2 = getSecondPet();
     const beaconBonus = (state.addons.beacon || 0) * 0.4;
     const parkourBonus = (state.addons.parkour || 0) * 0.15;
     const relicBonus = state.bossRelics.wyrm_scale ? 0.35 : 0;
-    return getActiveChar().speed + state.bonusSpeed + (pet ? pet.speedBonus : 0) + beaconBonus + parkourBonus + relicBonus;
+    return getActiveChar().speed + state.bonusSpeed + (pet ? pet.speedBonus : 0) + (pet2 ? pet2.speedBonus : 0) + beaconBonus + parkourBonus + relicBonus;
   }
 
   function getTotalLootMult() {
     const pet = getActivePet();
+    const pet2 = getSecondPet();
     const refineryBonus = (state.addons.refinery || 0) * 0.25;
     const relicBonus = (state.bossRelics.wyrm_scale ? 0.20 : 0) + (state.bossRelics.void_crown ? 0.25 : 0);
-    return getActiveChar().lootMult + (pet ? pet.lootBonus : 0) + refineryBonus + relicBonus;
+    return getActiveChar().lootMult + (pet ? pet.lootBonus : 0) + (pet2 ? pet2.lootBonus : 0) + refineryBonus + relicBonus;
   }
 
   function getSellValue() {
@@ -1538,11 +1585,14 @@
     ctx.fillStyle = "#fde047";
     ctx.fillText("FINISH", pk.finish.x, pk.finish.y - 26);
 
-    const activePet = getActivePet();
+  const activePet = getActivePet();
     if (activePet) {
       drawEquippedPet(activePet, state.petPos.x, state.petPos.y);
     }
-
+    const secondPet = getSecondPet();
+    if (secondPet) {
+      drawEquippedPet(secondPet, state.secondPetPos.x, state.secondPetPos.y);
+    }
     const p = state.player;
     const ch = getActiveChar();
     const leapLift = pk.leapTimer > 0 ? Math.sin((pk.leapTimer / 14) * Math.PI) * 18 : 0;
@@ -1596,10 +1646,13 @@
   // =========================================================
   // QUARRY BOSS SPAWNING & RARE BOSS DROPS
   // =========================================================
-  function spawnQuarryBoss(customX = null, customY = null) {
-    const bossIdx = Math.floor((Math.max(1, state.floor) - 1) / 3) % BOSS_CATALOG.length;
-    const template = BOSS_CATALOG[bossIdx];
-    const scale = 1 + (state.floor - 1) * 0.28;
+ function spawnQuarryBoss(customX = null, customY = null) {
+    const regularBosses = BOSS_CATALOG.filter((b) => !b.isFinalBoss);
+    const isZone10Final = state.floor === 10;
+    const template = isZone10Final
+      ? BOSS_CATALOG.find((b) => b.isFinalBoss)
+      : regularBosses[Math.floor((Math.max(1, state.floor) - 1) / 3) % regularBosses.length];
+    const scale = isZone10Final ? 1 : 1 + (state.floor - 1) * 0.28;
 
     const bx = customX !== null ? customX : TILE * (COLS - 5);
     const by = customY !== null ? customY : TILE * (ROWS - 5);
@@ -1657,7 +1710,13 @@
       addLog(`RARE BOSS RELIC DROPPED: ${relic.emoji} ${relic.name} (${relic.bonusText})!`);
       addFloatingText(boss.x, boss.y - 42, `RELIC: ${relic.name.toUpperCase()}!`, relic.color);
     }
-
+if (boss.isFinalBoss) {
+      state.ownedPets.aetheron = 1;
+      state.maxHp = getTotalMaxHp();
+      state.hp = state.maxHp;
+      addLog("GODHOOD ASCENDED: Aetheron, the Omni-Core joined ALL players as your 2nd Pet!");
+      addFloatingText(boss.x, boss.y - 64, "2ND PET UNLOCKED: AETHERON (GOD MODE)!", "#fde047");
+    }
     if (Math.random() < 0.30) {
       state.ownedPets.pyre_drake = (state.ownedPets.pyre_drake || 0) + 1;
       if (!state.equippedPet) {
@@ -1905,8 +1964,7 @@
 
     for (const pet of Object.values(PET_CATALOG)) {
       const count = state.ownedPets[pet.id] || 0;
-      const isEquipped = state.equippedPet === pet.id;
-
+const isEquipped = state.equippedPet === pet.id || (pet.isSecondSlot && count > 0);
       const card = document.createElement("div");
       card.className = "shop-item" + (isEquipped ? " equipped-pet" : "");
       card.innerHTML = `
@@ -1919,8 +1977,7 @@
           <div style="font-size:12px; color:#cbd5e1; margin-top:6px;">${pet.desc}</div>
         </div>
         <button class="mini-btn ${isEquipped ? "secondary" : ""}" ${count === 0 ? "disabled" : ""}>
-          ${count === 0 ? `LOCKED (${pet.specialSource || "HATCH EGGS"})` : isEquipped ? "★ EQUIPPED" : "EQUIP COMPANION"}
-        </button>
+${count === 0 ? `LOCKED (${pet.specialSource || "HATCH EGGS"})` : pet.isSecondSlot ? "★ 2ND PET ACTIVE (GOD MODE)" : isEquipped ? "★ EQUIPPED" : "EQUIP COMPANION"}        </button>
       `;
 
       const btn = card.querySelector("button");
@@ -2037,7 +2094,7 @@
       state.grid.push(row);
     }
 
-    if (state.floor % 3 === 0) {
+   if (state.floor % 3 === 0 || state.floor === 10) {
       spawnQuarryBoss(gateC * TILE + TILE / 2, gateR * TILE + TILE / 2);
     }
 
@@ -2118,18 +2175,28 @@
 
     const sidePet = game.querySelector("#sidePetLabel");
     const eqPetName = game.querySelector("#equippedPetName");
-    if (activePet) {
+   const secondPet = getSecondPet();
+    if (activePet && secondPet) {
+      sidePet.textContent = `${activePet.name} + ${secondPet.name}`;
+      sidePet.style.color = "#fde047";
+      eqPetName.textContent = `${activePet.name} + ${secondPet.name} (2nd Pet)`;
+      eqPetName.style.color = "#fde047";
+    } else if (activePet) {
       sidePet.textContent = activePet.name;
       sidePet.style.color = activePet.color;
       eqPetName.textContent = `${activePet.name} (${activePet.rarity})`;
       eqPetName.style.color = activePet.color;
+    } else if (secondPet) {
+      sidePet.textContent = secondPet.name;
+      sidePet.style.color = secondPet.color;
+      eqPetName.textContent = `${secondPet.name} (2nd Pet)`;
+      eqPetName.style.color = secondPet.color;
     } else {
       sidePet.textContent = "None";
       sidePet.style.color = "#9ca3af";
       eqPetName.textContent = "None";
       eqPetName.style.color = "#9ca3af";
     }
-
     const pickLabel = game.querySelector("#equippedPickLabel");
     pickLabel.textContent = curPick.name;
     pickLabel.style.color = curPick.color;
@@ -2380,6 +2447,11 @@
     state.petPos.x += (targetPetX - state.petPos.x) * 0.12;
     state.petPos.y += (targetPetY - state.petPos.y) * 0.12;
 
+    const targetPet2X = p.x - p.dirX * 24 + p.dirY * 22;
+    const targetPet2Y = p.y - p.dirY * 24 - p.dirX * 22 - 4;
+    state.secondPetPos.x += (targetPet2X - state.secondPetPos.x) * 0.14;
+    state.secondPetPos.y += (targetPet2Y - state.secondPetPos.y) * 0.14;
+
     const lookR = Math.floor((p.y + p.dirY * 42) / TILE);
     const lookC = Math.floor((p.x + p.dirX * 42) / TILE);
     const targetInfo = game.querySelector("#targetRockInfo");
@@ -2602,7 +2674,27 @@
 
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.fillRect(-9, 8 - bob, 18, 4);
-
+if (pet.id === "aetheron") {
+      // Radiant golden-prismatic divine crystal core (Diggy 2)
+      ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
+      ctx.fillRect(-9, -11, 18, 20);
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(-5, -8, 12, 2);
+      ctx.fillRect(-6, -6, 12, 4);
+      ctx.fillRect(-7, -2, 12, 4);
+      ctx.fillRect(-8, 2, 12, 2);
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(-4, -7, 10, 2);
+      ctx.fillRect(-5, -5, 10, 4);
+      ctx.fillRect(-6, -1, 10, 3);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-3, -6, 5, 2);
+      ctx.fillRect(-4, -3, 3, 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(-2, -3, 2, 2);
+      ctx.fillRect(2, -3, 2, 2);
+    } else
+   
     if (pet.id === "diggy") {
       // Tiny, cloudy, parallelogram-shaped piece of calcite
       ctx.fillStyle = "#64748b";
@@ -2905,11 +2997,14 @@
       ctx.fillText("★ BOSS ★", bx, by - 32);
     }
 
-    const activePet = getActivePet();
+   const activePet = getActivePet();
     if (activePet) {
       drawEquippedPet(activePet, state.petPos.x, state.petPos.y);
     }
-
+    const secondPet = getSecondPet();
+    if (secondPet) {
+      drawEquippedPet(secondPet, state.secondPetPos.x, state.secondPetPos.y);
+    }
     const p = state.player;
     const ch = getActiveChar();
     const pick = getActivePickaxe();
