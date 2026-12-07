@@ -830,8 +830,12 @@
   // =========================================================
   // DAILY CHALLENGES ENGINE (UTC ROTATION & INSTANT XP REWARDS)
   // =========================================================
-  function getTodayUtcKey() {
-    return new Date().toISOString().slice(0, 10);
+ function getTodayUtcKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 
   function ensureDailyChallenges() {
@@ -845,7 +849,8 @@
       return;
     }
 
-    const daySeed = Math.floor(Date.now() / 86400000);
+    const now = new Date();
+    const daySeed = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
     const pool = [...DAILY_CHALLENGE_POOL];
     const chosen = [];
     let s = daySeed * 1664525 + 1013904223;
@@ -907,13 +912,13 @@
     if (todayProgEl) todayProgEl.textContent = `${completedToday}/4`;
     if (totalCompEl) totalCompEl.textContent = (state.dailyChallengesCompleted || 0).toLocaleString();
 
-    if (resetEl) {
+   if (resetEl) {
       const now = new Date();
-      const nextUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
-      const minsLeft = Math.max(1, Math.floor((nextUtcMidnight - now.getTime()) / 60000));
+      const nextLocalMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const minsLeft = Math.max(1, Math.floor((nextLocalMidnight.getTime() - now.getTime()) / 60000));
       const hrs = Math.floor(minsLeft / 60);
       const mins = minsLeft % 60;
-      resetEl.textContent = `Resets in ${hrs}h ${mins}m (00:00 UTC)`;
+      resetEl.textContent = `Resets in ${hrs}h ${mins}m (12:00 AM Local)`;
     }
 
     if (!grid) return;
@@ -3193,8 +3198,7 @@ if (pet.id === "aetheron") {
 
   // Prospector Phil Dialogue Topics
   const philTips = {
-    daily: "\"Open the Daily tab to view 4 fresh Daily Challenges that reset every day at 00:00 UTC! As soon as you finish any challenge, you automatically earn bonus XP and climb the Daily Challenges Completed tab on the Leaderboard!\"",
-    parkour: "\"Buy the Parkour Course Blueprint from Hudson (150G) and build it in the Add-Ons tab! Once built, click Enter Parkour, leap across gaps with Space/CHOP, tag all 3 Checkpoint Flags, and reach the Trophy to win the Parkour Chikorita pet and the PARKOUR MASTER badge!\"",
+    daily: "\"Open the Daily tab to view 4 fresh Daily Challenges that reset every day at 12:00 AM your local time! As soon as you finish any challenge, you automatically earn bonus XP and climb the Daily Challenges Completed tab on the Leaderboard!\"",    parkour: "\"Buy the Parkour Course Blueprint from Hudson (150G) and build it in the Add-Ons tab! Once built, click Enter Parkour, leap across gaps with Space/CHOP, tag all 3 Checkpoint Flags, and reach the Trophy to win the Parkour Chikorita pet and the PARKOUR MASTER badge!\"",
     bosses: "\"A Quarry Boss spawns automatically on every 3rd Zone (Zones 3, 6, 9…), or you can click Summon Boss for 15 Stone! Watch out for their red slam ring—defeating bosses drops permanent Boss Relics and the Mythic Pyre Drake pet!\"",
     addons: "\"Buy Add-On Blueprints from Hudson with Gold, then switch to the Add-Ons tab to craft and upgrade them with Stone, Iron, and Gems! Each built Add-On appears right in your Smashcenter Base Camp!\"",
     pets: "\"You start automatically with Diggy (the cloudy parallelogram of calcite)! Smashing rocks also drops Quarry Eggs for 4 companions (Potato Rock, Chungo, Slab, Grail), defeating Bosses can drop the Mythic Pyre Drake, and beating the Parkour Course unlocks Parkour Chikorita!\"",
