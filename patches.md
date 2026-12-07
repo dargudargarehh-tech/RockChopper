@@ -12,5 +12,6 @@
 ## Bug Fixes & Persistence
 * **Gem Workshop Persistence:** Fixed an initialization and storage sync issue between core Add-Ons and the Gem Workshop so the top-bar tab and workshop progress remain reliably unlocked across page reloads and hard refreshes.
 
+* **Local Time Daily Challenges:** Daily Challenges and the reset countdown timer now sync with your computer's local clock (resetting at 12:00 AM local time) instead of UTC/GMT.
 ---
 *Note: `patches.md` will continue to be updated as new features, balance changes, or bug fixes are added.*
